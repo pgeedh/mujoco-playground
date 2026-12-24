@@ -17,6 +17,7 @@ const CSS = `
 @keyframes benchBlink{50%{opacity:.45}}
 #bench .res{margin:6px 0 2px;font-weight:700;font-size:15px}
 #bench .res.ok{color:#7CF2A5}#bench .res.no{color:#FFB3A7}
+#bench .tip{margin:6px auto 0;max-width:46ch;font-size:15px;color:#FFE3A6}
 #bench .btns{margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #bench button{border:1px solid rgba(167,210,255,.45);background:rgba(255,255,255,.08);color:inherit;border-radius:8px;
   padding:4px 10px;cursor:pointer;font:inherit}
@@ -41,6 +42,8 @@ export class Bench {
     this.el = document.createElement("div");
     this.el.id = "bench";
     this.el.hidden = true;
+    this.el.innerHTML = `<div></div><div class="btns"><button data-a="retry">Retry</button><button data-a="seed">New seed</button><button data-a="export">Export JSON</button></div>`;
+    this.readout = this.el.firstChild;
     document.body.appendChild(this.el);
     this.el.addEventListener("click", (e) => {
       const a = e.target.dataset && e.target.dataset.a;
@@ -60,9 +63,13 @@ export class Bench {
     this.reset(this.seed);
   }
   hide() { this.el.hidden = true; }
+  /** One line of advice under the clock until the player has been going for a few seconds. */
+  say(text) { this.tip = text; }
 
   reset(seed) {
     this.seed = seed;
+    this.tip = "";
+    if (this.onReset) this.onReset();
     this.el.hidden = false;
     this.state = "ready";        // ready -> running -> done
     this.time = 0;
@@ -73,7 +80,7 @@ export class Bench {
 
   /** Call once per physics step with the step length (s). */
   step(dt) {
-    if (!this.ctl || this.state === "done") return;
+    if (!this.ctl || this.hold || this.state === "done") return;      // hold: the tutorial is running
     if (this.state === "ready") {
       if (!this.ctl.hasInput()) return;
       this.state = "running";
@@ -92,6 +99,7 @@ export class Bench {
     this.finalScore = Math.round(this.ctl.score(this.time, this.env.timeLimit, success));
     this.finalMetrics = this.ctl.getMetrics();
     this._render();
+    if (this.onFinish) this.onFinish(this.env, this);
   }
 
   /** Refresh the live readout (called once per rendered frame). */
@@ -109,11 +117,11 @@ export class Bench {
     if (this.state === "ready") body += `<div class="clock">READY</div><div class="m">${this.env.countdown ? "Move to start the purge countdown" : "Move to start the clock"} · limit ${this.env.timeLimit}s</div>`;
     else body += `<div class="clock${this.env.countdown && rem < 30 ? " hot" : ""}">${this.env.countdown ? "PURGE IN " + clock : clock + "s"}</div>`;
     if (this.state !== "ready") body += `<div class="m">${metrics}</div>`;
+    if (this.tip && this.time < 12 && this.state !== "done") body += `<div class="tip">${this.tip}</div>`;
     if (this.state === "done") {
       body += `<div class="res ${this.success ? "ok" : "no"}">${this.success ? "SUCCESS" : this.reason.toUpperCase()} · score ${this.finalScore}/100</div>`;
     }
-    body += `<div class="btns"><button data-a="retry">Retry</button><button data-a="seed">New seed</button><button data-a="export">Export JSON</button></div>`;
-    this.el.innerHTML = body;
+    if (body !== this._html) this.readout.innerHTML = this._html = body;       // the buttons stay in place, so clicks are never lost
   }
 
   result() {

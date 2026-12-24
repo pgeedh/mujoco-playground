@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { Reflector  } from './utils/Reflector.js';
-import { MuJoCoDemo } from './main.js';
+import { creaseNormals } from './core/render/normals.js';
+import { makeMaterial } from './core/render/materials.js';
 
 export async function reloadFunc() {
   // Delete the old scene and load the new scene
@@ -13,7 +13,7 @@ export async function reloadFunc() {
   }
 }
 
-/** @param {MuJoCoDemo} parentContext*/
+/** @param {import('./game.js').MuJoCoDemo} parentContext*/
 export function setupGUI(parentContext) {
 
   // Make sure we reset the camera when the scene is changed or reloaded.
@@ -94,7 +94,7 @@ export function setupGUI(parentContext) {
       helpMenuKeyText.innerHTML = keyInnerHTML;
       helpMenuKeyColumn.appendChild(helpMenuKeyText);
 
-      // Close buttom in the top.
+      // Close button in the top.
       const helpMenuCloseButton = document.createElement('button');
       helpMenuCloseButton.innerHTML = 'Close';
       helpMenuCloseButton.style.position = 'absolute';
@@ -255,7 +255,7 @@ export function setupGUI(parentContext) {
 /** Loads a scene for MuJoCo
  * @param {mujoco} mujoco This is a reference to the mujoco namespace object
  * @param {string} filename This is the name of the .xml file in the /working/ directory of the MuJoCo/Emscripten Virtual File System
- * @param {MuJoCoDemo} parent The three.js Scene Object to add the MuJoCo model elements to
+ * @param {import('./game.js').MuJoCoDemo} parent The three.js Scene Object to add the MuJoCo model elements to
  */
 export async function loadSceneFromURL(mujoco, filename, parent) {
     // Free the old model and data (wasm heap objects are not garbage-collected).
@@ -334,13 +334,13 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
       } else if (type == mujoco.mjtGeom.mjGEOM_HFIELD.value) {
         // TODO: Implement this.
       } else if (type == mujoco.mjtGeom.mjGEOM_SPHERE.value) {
-        geometry = new THREE.SphereGeometry(size[0]);
+        geometry = new THREE.SphereGeometry(size[0], 40, 24);
       } else if (type == mujoco.mjtGeom.mjGEOM_CAPSULE.value) {
         geometry = new THREE.CapsuleGeometry(size[0], size[1] * 2.0, 20, 20);
       } else if (type == mujoco.mjtGeom.mjGEOM_ELLIPSOID.value) {
-        geometry = new THREE.SphereGeometry(1); // Stretch this below
+        geometry = new THREE.SphereGeometry(1, 40, 24); // Stretch this below
       } else if (type == mujoco.mjtGeom.mjGEOM_CYLINDER.value) {
-        geometry = new THREE.CylinderGeometry(size[0], size[0], size[1] * 2.0);
+        geometry = new THREE.CylinderGeometry(size[0], size[0], size[1] * 2.0, size[0] > 0.8 ? 96 : 40);
       } else if (type == mujoco.mjtGeom.mjGEOM_BOX.value) {
         geometry = new THREE.BoxGeometry(size[0] * 2.0, size[2] * 2.0, size[1] * 2.0);
       } else if (type == mujoco.mjtGeom.mjGEOM_MESH.value) {
@@ -351,7 +351,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
 
           let vertex_buffer = model.mesh_vert.subarray(
              model.mesh_vertadr[meshID] * 3,
-            (model.mesh_vertadr[meshID]  + model.mesh_vertnum[meshID]) * 3);
+            (model.mesh_vertadr[meshID]  + model.mesh_vertnum[meshID]) * 3).slice();   // copy: MuJoCo collides with the original
           for (let v = 0; v < vertex_buffer.length; v+=3){
             //vertex_buffer[v + 0] =  vertex_buffer[v + 0];
             let temp             =  vertex_buffer[v + 1];
@@ -361,7 +361,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
 
           let normal_buffer = model.mesh_normal.subarray(
              model.mesh_normaladr[meshID] * 3,
-            (model.mesh_normaladr[meshID]  + model.mesh_normalnum[meshID]) * 3);
+            (model.mesh_normaladr[meshID]  + model.mesh_normalnum[meshID]) * 3).slice();
           for (let v = 0; v < normal_buffer.length; v+=3){
             //normal_buffer[v + 0] =  normal_buffer[v + 0];
             let temp             =  normal_buffer[v + 1];
@@ -417,7 +417,8 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
           geometry.setAttribute("normal"  , new THREE.BufferAttribute(swizzled_normal_buffer, 3));
           geometry.setAttribute("uv"      , new THREE.BufferAttribute(swizzled_uv_buffer, 2));
           geometry.setIndex    (Array.from(face_to_vertex_buffer));
-          geometry.computeVertexNormals(); // MuJoCo Normals acting strangely... just recompute them
+          if (model.mesh_facenum[meshID] < 60000) { geometry = geometry.toNonIndexed(); creaseNormals(geometry); }   // smooth curves, crisp machined edges
+          else geometry.computeVertexNormals();
           meshes[meshID] = geometry;
         } else {
           geometry = meshes[meshID];
@@ -465,43 +466,39 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
             rgbaArray[(p * 4) + 3] = channels > 3 ? texData[offset + ((p * channels) + 3)] : 255;
           }
           texture = new THREE.DataTexture(rgbaArray, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
-          if (texId == 2) {
-            texture.repeat = new THREE.Vector2(50, 50);
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-          } else {
-            texture.repeat = new THREE.Vector2(model.mat_texrepeat[(model.geom_matid[g] * 2) + 0],
-                                               model.mat_texrepeat[(model.geom_matid[g] * 2) + 1]);
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-          }
-
+          texture.repeat = new THREE.Vector2(model.mat_texrepeat[(model.geom_matid[g] * 2) + 0],
+                                             model.mat_texrepeat[(model.geom_matid[g] * 2) + 1]);
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.wrapT = THREE.RepeatWrapping;
           texture.needsUpdate = true;
         }
       }
 
-      // Create a new material for each geom to avoid cross-contamination
-      let currentMaterial = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(color[0], color[1], color[2]),
-        transparent: color[3] < 1.0,
-        opacity: color[3]/255.,
-        specularIntensity: model.geom_matid[g] != -1 ?       model.mat_specular   [model.geom_matid[g]] : undefined,
-        reflectivity     : model.geom_matid[g] != -1 ?       model.mat_reflectance[model.geom_matid[g]] : undefined,
-        roughness        : model.geom_matid[g] != -1 ? 1.0 - model.mat_shininess  [model.geom_matid[g]] : undefined,
-        metalness        : model.geom_matid[g] != -1 ?       0.1 : undefined, //model.mat_metallic   [model.geom_matid[g]]
-        map              : texture
-      });
+      // Fully transparent geoms are collision-only.
+      if (color[3] <= 0.0) { continue; }
+      const cname = (adr) => { let e = adr; while (e < names_array.length && names_array[e] !== 0) e++; return textDecoder.decode(names_array.subarray(adr, e)); };
+      const matId = model.geom_matid[g], matName = matId != -1 ? cname(model.name_matadr[matId]) : "";
+      if (texture) { texture.colorSpace = THREE.SRGBColorSpace; texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter; texture.magFilter = THREE.LinearFilter; texture.anisotropy = 8; }
+      let currentMaterial = makeMaterial(matName, {
+        color, texture,
+        emission : matId != -1 ? model.mat_emission [matId] : 0,
+        shininess: matId != -1 ? model.mat_shininess[matId] : 0.4,
+        metallic : matId != -1 ? model.mat_metallic [matId] : -1,
+        roughness: matId != -1 ? model.mat_roughness[matId] : -1,
+      }, parent.materialOverrides);
 
-      let mesh;// = new THREE.Mesh();
+      let mesh;
       if (type == 0) {
-        mesh = new Reflector( new THREE.PlaneGeometry( 100, 100 ), { clipBias: 0.003, texture: texture } );
+        mesh = new THREE.Mesh( new THREE.PlaneGeometry( (size[0] || 50) * 2, (size[1] || 50) * 2 ), currentMaterial );
         mesh.rotateX( - Math.PI / 2 );
       } else {
         mesh = new THREE.Mesh(geometry, currentMaterial);
       }
+      mesh.name = cname(model.name_geomadr[g]);
+      mesh.userData.material = matName; mesh.userData.geomId = g;
 
-      mesh.castShadow = g == 0 ? false : true;
-      mesh.receiveShadow = type != 7;
+      mesh.castShadow = type != 0 && !currentMaterial.transparent;
+      mesh.receiveShadow = true;
       mesh.bodyID = b;
       bodies[b].add(mesh);
       getPosition  (model.geom_pos, g, mesh.position  );
@@ -525,43 +522,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
     mujocoRoot.spheres.castShadow    = true;
     mujocoRoot.add(mujocoRoot.spheres);
 
-    // Parse lights.
-    for (let l = 0; l < model.nlight; l++) {
-      let light = new THREE.DirectionalLight();
-      if (model.light_type[l] == 0) {
-        light = new THREE.SpotLight();
-        light.angle = 1.51;//model.light_cutoffangle[l];
-      } else if (model.light_type[l] == 1) {
-        light = new THREE.DirectionalLight();
-      } else if (model.light_type[l] == 2) {
-        light = new THREE.PointLight();
-      }else if (model.light_type[l] == 3) {
-        light = new THREE.HemisphereLight();
-      }
-
-      light.angle = 1.11;
-
-      light.decay = model.light_attenuation[l] * 100;
-      light.penumbra = 0.5;
-      light.castShadow = true; // default false
-      light.intensity = light.intensity * 3.14 * 1.0;
-
-      light.shadow.mapSize.width = 1024; // default
-      light.shadow.mapSize.height = 1024; // default
-      light.shadow.camera.near = 0.1; // default
-      light.shadow.camera.far = 10; // default
-      //bodies[model.light_bodyid()].add(light);
-      if (bodies[0]) {
-        bodies[0].add(light);
-      } else {
-        mujocoRoot.add(light);
-      }
-      lights.push(light);
-    }
-    if (model.nlight == 0) {
-      let light = new THREE.DirectionalLight();
-      mujocoRoot.add(light);
-    }
+    // Lights are set up by each mission's visuals.js (physical units), not taken from the MJCF.
 
     for (let b = 0; b < model.nbody; b++) {
       //let parent_body = model.body_parentid()[b];
@@ -628,82 +589,6 @@ export function drawTendonsAndFlex(mujocoRoot, model, data) {
     mujocoRoot.spheres  .count = curFlexSphereInd;
     mujocoRoot.cylinders.instanceMatrix.needsUpdate = true;
     mujocoRoot.spheres  .instanceMatrix.needsUpdate = true;
-  }
-}
-
-/** Downloads the scenes/assets folder to MuJoCo's virtual filesystem
- * @param {mujoco} mujoco */
-export async function downloadExampleScenesFolder(mujoco) {
-  let allFiles = [
-    "22_humanoids.xml",
-    "adhesion.xml",
-    "agility_cassie/assets/achilles-rod.obj",
-    "agility_cassie/assets/cassie-texture.png",
-    "agility_cassie/assets/foot-crank.obj",
-    "agility_cassie/assets/foot.obj",
-    "agility_cassie/assets/heel-spring.obj",
-    "agility_cassie/assets/hip-pitch.obj",
-    "agility_cassie/assets/hip-roll.obj",
-    "agility_cassie/assets/hip-yaw.obj",
-    "agility_cassie/assets/knee-spring.obj",
-    "agility_cassie/assets/knee.obj",
-    "agility_cassie/assets/pelvis.obj",
-    "agility_cassie/assets/plantar-rod.obj",
-    "agility_cassie/assets/shin.obj",
-    "agility_cassie/assets/tarsus.obj",
-    "agility_cassie/cassie.xml",
-    "agility_cassie/scene.xml",
-    "arm26.xml",
-    "balloons.xml",
-    "car.xml",
-    "flex.xml",
-    "hammock.xml",
-    "humanoid.xml",
-    "humanoid_body.xml",
-    "model.xml",
-    "mug.obj",
-    "mug.png",
-    "mug.xml",
-    "scene.xml",
-    "shadow_hand/assets/f_distal_pst.obj",
-    "shadow_hand/assets/f_knuckle.obj",
-    "shadow_hand/assets/f_middle.obj",
-    "shadow_hand/assets/f_proximal.obj",
-    "shadow_hand/assets/forearm_0.obj",
-    "shadow_hand/assets/forearm_1.obj",
-    "shadow_hand/assets/forearm_collision.obj",
-    "shadow_hand/assets/lf_metacarpal.obj",
-    "shadow_hand/assets/mounting_plate.obj",
-    "shadow_hand/assets/palm.obj",
-    "shadow_hand/assets/th_distal_pst.obj",
-    "shadow_hand/assets/th_middle.obj",
-    "shadow_hand/assets/th_proximal.obj",
-    "shadow_hand/assets/wrist.obj",
-    "shadow_hand/left_hand.xml",
-    "shadow_hand/right_hand.xml",
-    "shadow_hand/scene_left.xml",
-    "shadow_hand/scene_right.xml",
-    "simple.xml",
-    "slider_crank.xml",
-    "model_with_tendon.xml",
-  ];
-
-  let requests = allFiles.map((url) => fetch("./assets/scenes/" + url));
-  let responses = await Promise.all(requests);
-  for (let i = 0; i < responses.length; i++) {
-      let split = allFiles[i].split("/");
-      let working = '/working/';
-      for (let f = 0; f < split.length - 1; f++) {
-          working += split[f];
-          if (!mujoco.FS.analyzePath(working).exists) { mujoco.FS.mkdir(working); }
-          working += "/";
-      }
-
-      if (allFiles[i].endsWith(".png") || allFiles[i].endsWith(".stl") || allFiles[i].endsWith(".skn")) {
-          mujoco.FS.writeFile("/working/" + allFiles[i], new Uint8Array(await responses[i].arrayBuffer()));
-      } else {
-          mujoco.FS.writeFile("/working/" + allFiles[i], await responses[i].text());
-      }
   }
 }
 

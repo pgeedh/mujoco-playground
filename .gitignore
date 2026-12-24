@@ -1,9 +1,9 @@
+node_modules/
+dist/
 __pycache__/
 *.pyc
 .venv/
 venv/
-scripts/*.png
-node_modules/
-dist/
-build/
 .DS_Store
+.vercel/
+scripts/*.png
