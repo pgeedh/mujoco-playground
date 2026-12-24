@@ -1,166 +1,258 @@
 <mujoco model="rover_mars">
   <compiler angle="radian" meshdir="assets" texturedir="assets"/>
-  <option timestep="0.004" integrator="implicitfast" gravity="0 0 -3.71"/>
+  <option timestep="0.004" integrator="implicitfast" gravity="0 0 -3.71"><flag sleep="enable"/></option>
   <statistic center="0 0 1" extent="45"/>
   <visual><headlight ambient="0.45 0.35 0.3" diffuse="0.55 0.45 0.4" specular="0.05 0.05 0.05"/></visual>
   <asset>
-    <hfield name="mars" file="heightmap.png" size="30.0 30.0 3.0 0.5"/>
-    <mesh name="terrain_vis" file="terrain_visual.obj"/>
+    <hfield name="mars" content_type="image/vnd.mujoco.hfield" file="terrain.hf" size="30.0 30.0 1.985438 0.5"/>
+    <mesh name="rk0" file="rock0.obj" scale="0.2723 0.2763 0.1732"/>
+    <mesh name="rk1" file="rock7.obj" scale="0.6049 0.5933 0.3601"/>
+    <mesh name="rk2" file="rock3.obj" scale="0.3454 0.3258 0.2278"/>
+    <mesh name="rk3" file="rock4.obj" scale="0.4825 0.4107 0.3878"/>
+    <mesh name="rk4" file="rock0.obj" scale="0.4101 0.4070 0.2656"/>
+    <mesh name="rk5" file="rock8.obj" scale="0.2015 0.1629 0.1230"/>
+    <mesh name="rk6" file="rock3.obj" scale="0.6057 0.5627 0.4406"/>
+    <mesh name="rk7" file="rock1.obj" scale="0.7216 0.5068 0.5286"/>
+    <mesh name="rk8" file="rock0.obj" scale="0.3650 0.3022 0.2061"/>
+    <mesh name="rk9" file="rock1.obj" scale="0.4699 0.3897 0.3523"/>
+    <mesh name="rk10" file="rock8.obj" scale="0.2255 0.2021 0.1371"/>
+    <mesh name="rk11" file="rock8.obj" scale="0.2979 0.2529 0.2203"/>
+    <mesh name="rk12" file="rock1.obj" scale="0.5723 0.4577 0.3495"/>
+    <mesh name="rk13" file="rock9.obj" scale="0.3605 0.2624 0.2199"/>
+    <mesh name="rk14" file="rock4.obj" scale="0.2103 0.2299 0.1710"/>
+    <mesh name="rk15" file="rock8.obj" scale="0.5842 0.5154 0.4566"/>
+    <mesh name="rk16" file="rock4.obj" scale="0.2013 0.1514 0.1435"/>
+    <mesh name="rk17" file="rock5.obj" scale="0.3445 0.2972 0.2964"/>
+    <mesh name="rk18" file="rock4.obj" scale="0.2159 0.2032 0.1894"/>
+    <mesh name="rk19" file="rock7.obj" scale="0.3999 0.4248 0.2344"/>
+    <mesh name="rk20" file="rock8.obj" scale="0.6718 0.4883 0.5032"/>
+    <mesh name="rk21" file="rock5.obj" scale="0.3472 0.3669 0.3115"/>
+    <mesh name="rk22" file="rock0.obj" scale="0.3623 0.3124 0.2468"/>
+    <mesh name="rk23" file="rock4.obj" scale="0.1910 0.1913 0.1428"/>
+    <mesh name="rk24" file="rock3.obj" scale="0.3012 0.3025 0.2051"/>
+    <mesh name="rk25" file="rock6.obj" scale="0.3871 0.3336 0.2912"/>
+    <mesh name="rk26" file="rock7.obj" scale="0.2336 0.1710 0.2078"/>
+    <mesh name="rk27" file="rock2.obj" scale="0.5162 0.5575 0.2916"/>
+    <mesh name="rk28" file="rock7.obj" scale="0.2724 0.1945 0.2023"/>
+    <mesh name="rk29" file="rock2.obj" scale="0.6374 0.4984 0.5086"/>
+    <mesh name="rk30" file="rock9.obj" scale="0.3951 0.3268 0.2212"/>
+    <mesh name="rk31" file="rock0.obj" scale="0.2803 0.2855 0.2205"/>
+    <mesh name="rk32" file="rock3.obj" scale="0.6774 0.6148 0.3762"/>
+    <mesh name="rk33" file="rock0.obj" scale="0.4436 0.3419 0.2494"/>
+    <mesh name="rk34" file="rock8.obj" scale="0.3019 0.2723 0.1669"/>
+    <mesh name="rk35" file="rock1.obj" scale="0.6143 0.4989 0.5398"/>
+    <mesh name="rk36" file="rock2.obj" scale="0.3204 0.2801 0.2829"/>
+    <mesh name="rk37" file="rock1.obj" scale="0.4810 0.4476 0.2999"/>
+    <mesh name="rk38" file="rock7.obj" scale="0.2153 0.2076 0.1227"/>
+    <mesh name="rk39" file="rock0.obj" scale="0.3351 0.2577 0.2906"/>
+    <mesh name="rk40" file="rock5.obj" scale="0.3491 0.2845 0.2800"/>
+    <mesh name="rk41" file="rock6.obj" scale="0.3084 0.2591 0.1771"/>
+    <mesh name="rk42" file="rock6.obj" scale="0.7098 0.5474 0.6314"/>
+    <mesh name="rk43" file="rock8.obj" scale="0.2213 0.1806 0.1315"/>
+    <mesh name="rk44" file="rock2.obj" scale="0.2044 0.1541 0.1259"/>
+    <mesh name="rk45" file="rock4.obj" scale="0.3588 0.2865 0.2876"/>
+    <mesh name="rk46" file="rock4.obj" scale="0.1960 0.2149 0.1098"/>
+    <mesh name="rk47" file="rock9.obj" scale="0.2181 0.2044 0.1443"/>
+    <mesh name="rk48" file="rock4.obj" scale="0.2228 0.2120 0.1559"/>
+    <mesh name="rk49" file="rock3.obj" scale="0.4812 0.3863 0.4317"/>
+    <mesh name="rk50" file="rock6.obj" scale="0.2292 0.2264 0.1675"/>
+    <mesh name="rk51" file="rock4.obj" scale="0.3387 0.2926 0.2972"/>
+    <mesh name="rk52" file="rock5.obj" scale="0.2198 0.1582 0.1631"/>
+    <mesh name="rk53" file="rock3.obj" scale="0.6166 0.5722 0.3404"/>
+    <mesh name="rk54" file="rock9.obj" scale="0.4222 0.4269 0.2749"/>
+    <mesh name="rk55" file="rock0.obj" scale="0.3247 0.3239 0.2760"/>
+    <mesh name="rk56" file="rock7.obj" scale="0.3956 0.4152 0.2982"/>
+    <mesh name="rk57" file="rock7.obj" scale="0.2045 0.1698 0.1548"/>
+    <mesh name="rk58" file="rock0.obj" scale="0.0986 0.0907 0.0719"/>
+    <mesh name="rk59" file="rock6.obj" scale="0.1647 0.1188 0.1160"/>
+    <mesh name="rk60" file="rock7.obj" scale="0.0875 0.0827 0.0753"/>
+    <mesh name="rk61" file="rock4.obj" scale="0.0799 0.0825 0.0523"/>
+    <mesh name="rk62" file="rock4.obj" scale="0.1505 0.1131 0.1295"/>
+    <mesh name="rk63" file="rock1.obj" scale="0.0894 0.0802 0.0801"/>
+    <mesh name="rk64" file="rock0.obj" scale="0.0915 0.0758 0.0800"/>
+    <mesh name="rk65" file="rock2.obj" scale="0.1789 0.1922 0.1144"/>
+    <mesh name="rk66" file="rock6.obj" scale="0.0955 0.1018 0.0848"/>
+    <mesh name="rk67" file="rock8.obj" scale="0.1629 0.1480 0.1436"/>
+    <mesh name="rk68" file="rock7.obj" scale="0.0799 0.0852 0.0492"/>
+    <mesh name="rk69" file="rock8.obj" scale="0.0790 0.0711 0.0448"/>
+    <mesh name="rk70" file="rock7.obj" scale="0.1419 0.1296 0.0805"/>
+    <mesh name="rk71" file="rock1.obj" scale="0.1713 0.1437 0.0988"/>
+    <mesh name="rk72" file="rock4.obj" scale="0.0889 0.0808 0.0680"/>
+    <mesh name="rk73" file="rock6.obj" scale="0.1152 0.1033 0.0747"/>
+    <mesh name="rk74" file="rock7.obj" scale="0.1345 0.1135 0.1001"/>
+    <mesh name="rk75" file="rock6.obj" scale="0.1307 0.1246 0.1117"/>
+    <mesh name="rk76" file="rock3.obj" scale="0.1092 0.0791 0.0903"/>
+    <mesh name="rk77" file="rock6.obj" scale="0.1227 0.1162 0.0867"/>
+    <mesh name="rk78" file="rock6.obj" scale="0.0789 0.0723 0.0606"/>
+    <mesh name="rk79" file="rock8.obj" scale="0.1157 0.0959 0.0834"/>
+    <mesh name="rk80" file="rock3.obj" scale="0.0948 0.0794 0.0723"/>
+    <mesh name="rk81" file="rock5.obj" scale="0.0785 0.0756 0.0677"/>
+    <mesh name="rk82" file="rock3.obj" scale="0.1062 0.0879 0.0687"/>
+    <mesh name="rk83" file="rock9.obj" scale="0.1176 0.0959 0.0985"/>
     <mesh name="base_link" file="base_link.stl"/>
     <mesh name="top_chassis" file="top_chassis.stl"/>
     <mesh name="user_rail" file="user_rail.stl"/>
     <mesh name="top_plate" file="top_plate.stl"/>
     <mesh name="wheel" file="wheel.stl" scale="0.93 1 0.93"/>
-    <texture name="mars_ground_tex" type="2d" file="mars_ground.png"/>
-    <material name="regolith" texture="mars_ground_tex" texrepeat="34 34" rgba="1 1 1 1"/>
-    <material name="rock0" rgba="0.42 0.27 0.2 1"/>
-    <material name="rock1" rgba="0.5 0.33 0.24 1"/>
-    <material name="rock2" rgba="0.34 0.22 0.17 1"/>
     <material name="husky_yellow" rgba="0.98 0.78 0.1 1"/>
     <material name="husky_black" rgba="0.12 0.12 0.13 1"/>
     <material name="tire" rgba="0.1 0.1 0.1 1"/>
     <material name="steel" rgba="0.7 0.72 0.75 1"/>
-    <material name="lander" rgba="0.85 0.85 0.88 1"/>
-    <material name="gold" rgba="0.9 0.7 0.2 1"/>
-    <material name="beacon_a" rgba="0.2 0.6 1 0.35"/>
-    <material name="beacon_s" rgba="0.2 1 0.6 0.4"/>
-    <material name="beacon_h" rgba="1 0.85 0.2 0.35"/>
-    <material name="sample_mat" rgba="0.3 1 0.9 1" emission="0.8"/>
+    <material name="mast" rgba="0.75 0.76 0.78 1"/>
+    <material name="strobe_a" rgba="0.2 0.55 1 1" emission="1"/>
+    <material name="strobe_s" rgba="0.2 1 0.55 1" emission="1"/>
+    <material name="strobe_h" rgba="1 0.8 0.2 1" emission="1"/>
+    <material name="sample_mat" rgba="0.8 0.8 0.82 1"/>
   </asset>
   <worldbody>
-    <light name="sun" pos="-20 -10 40" dir="0.5 0.3 -1" diffuse="0.9 0.8 0.7" castshadow="true"/>
     <geom name="terrain" type="hfield" hfield="mars" friction="0.75 0.01 0.001" group="3"/>
-    <geom type="mesh" mesh="terrain_vis" material="regolith" contype="0" conaffinity="0" group="1"/>
-    <geom name="rock0" type="ellipsoid" size="0.50 0.57 0.39" pos="-7.69 -0.94 1.14" euler="0 0 1.07" material="rock0"/>
-    <geom name="rock1" type="ellipsoid" size="0.18 0.21 0.15" pos="24.08 -23.81 1.69" euler="0 0 1.34" material="rock1"/>
-    <geom name="rock2" type="ellipsoid" size="0.50 0.59 0.40" pos="25.06 15.44 1.85" euler="0 0 0.33" material="rock2"/>
-    <geom name="rock3" type="ellipsoid" size="0.25 0.25 0.22" pos="-13.05 -13.79 1.79" euler="0 0 0.33" material="rock0"/>
-    <geom name="rock4" type="ellipsoid" size="0.35 0.38 0.24" pos="26.03 -13.86 2.11" euler="0 0 2.28" material="rock1"/>
-    <geom name="rock5" type="ellipsoid" size="0.18 0.15 0.14" pos="8.69 -6.68 1.55" euler="0 0 0.18" material="rock2"/>
-    <geom name="rock6" type="ellipsoid" size="0.25 0.25 0.17" pos="-4.60 -5.85 0.72" euler="0 0 1.44" material="rock0"/>
-    <geom name="rock7" type="ellipsoid" size="0.50 0.35 0.27" pos="7.00 25.84 1.77" euler="0 0 2.81" material="rock1"/>
-    <geom name="rock8" type="ellipsoid" size="0.18 0.17 0.11" pos="-17.64 -7.36 2.37" euler="0 0 2.81" material="rock2"/>
-    <geom name="rock9" type="ellipsoid" size="0.18 0.20 0.13" pos="-16.00 -19.37 1.12" euler="0 0 3.05" material="rock0"/>
-    <geom name="rock10" type="ellipsoid" size="0.35 0.30 0.28" pos="-0.59 -23.99 2.17" euler="0 0 2.62" material="rock1"/>
-    <geom name="rock11" type="ellipsoid" size="0.50 0.51 0.36" pos="27.29 19.69 1.91" euler="0 0 2.60" material="rock2"/>
-    <geom name="rock12" type="ellipsoid" size="0.18 0.21 0.10" pos="13.77 -10.62 0.49" euler="0 0 3.01" material="rock0"/>
-    <geom name="rock13" type="ellipsoid" size="0.75 0.55 0.64" pos="-12.99 1.37 2.34" euler="0 0 2.86" material="rock1"/>
-    <geom name="rock14" type="ellipsoid" size="0.35 0.39 0.18" pos="-23.61 5.71 1.64" euler="0 0 0.63" material="rock2"/>
-    <geom name="rock15" type="ellipsoid" size="0.18 0.23 0.10" pos="-8.51 23.85 1.96" euler="0 0 0.06" material="rock0"/>
-    <geom name="rock16" type="ellipsoid" size="0.35 0.43 0.21" pos="-15.69 -18.56 1.19" euler="0 0 2.30" material="rock1"/>
-    <geom name="rock17" type="ellipsoid" size="0.25 0.21 0.15" pos="-0.91 -24.18 2.08" euler="0 0 0.49" material="rock2"/>
-    <geom name="rock18" type="ellipsoid" size="0.18 0.18 0.13" pos="25.10 -12.16 1.84" euler="0 0 1.44" material="rock0"/>
-    <geom name="rock19" type="ellipsoid" size="0.18 0.13 0.15" pos="-16.39 -18.48 1.26" euler="0 0 0.21" material="rock1"/>
-    <geom name="rock20" type="ellipsoid" size="0.50 0.47 0.27" pos="25.17 17.59 1.90" euler="0 0 2.33" material="rock2"/>
-    <geom name="rock21" type="ellipsoid" size="0.25 0.21 0.15" pos="-9.28 19.25 1.79" euler="0 0 0.28" material="rock0"/>
-    <geom name="rock22" type="ellipsoid" size="0.18 0.16 0.14" pos="25.65 -21.01 2.09" euler="0 0 2.92" material="rock1"/>
-    <geom name="rock23" type="ellipsoid" size="0.25 0.26 0.21" pos="25.39 -12.47 1.94" euler="0 0 2.01" material="rock2"/>
-    <geom name="rock24" type="ellipsoid" size="0.25 0.23 0.22" pos="8.27 19.69 1.65" euler="0 0 2.17" material="rock0"/>
-    <geom name="rock25" type="ellipsoid" size="0.25 0.31 0.13" pos="27.03 27.04 2.26" euler="0 0 1.98" material="rock1"/>
-    <geom name="rock26" type="ellipsoid" size="0.18 0.15 0.13" pos="27.61 8.22 1.34" euler="0 0 0.25" material="rock2"/>
-    <geom name="rock27" type="ellipsoid" size="0.25 0.26 0.16" pos="-27.29 -4.38 2.21" euler="0 0 0.78" material="rock0"/>
-    <geom name="rock28" type="ellipsoid" size="0.18 0.14 0.16" pos="23.92 -23.62 1.67" euler="0 0 1.65" material="rock1"/>
-    <geom name="rock29" type="ellipsoid" size="0.25 0.29 0.19" pos="7.60 -12.75 0.98" euler="0 0 0.59" material="rock2"/>
-    <geom name="rock30" type="ellipsoid" size="0.50 0.39 0.34" pos="-5.55 21.55 2.04" euler="0 0 2.89" material="rock0"/>
-    <geom name="rock31" type="ellipsoid" size="0.50 0.48 0.38" pos="-18.69 -19.06 1.56" euler="0 0 2.69" material="rock1"/>
-    <geom name="rock32" type="ellipsoid" size="0.18 0.16 0.13" pos="-22.65 -4.53 2.05" euler="0 0 0.50" material="rock2"/>
-    <geom name="rock33" type="ellipsoid" size="0.18 0.15 0.15" pos="-10.29 -6.55 2.18" euler="0 0 2.63" material="rock0"/>
-    <geom name="rock34" type="ellipsoid" size="0.18 0.23 0.10" pos="2.15 23.94 1.72" euler="0 0 1.63" material="rock1"/>
-    <geom name="rock35" type="ellipsoid" size="0.18 0.19 0.16" pos="23.72 -23.75 1.65" euler="0 0 2.57" material="rock2"/>
-    <geom name="rock36" type="ellipsoid" size="0.75 0.88 0.50" pos="-15.35 2.41 2.27" euler="0 0 2.49" material="rock0"/>
-    <geom name="rock37" type="ellipsoid" size="0.25 0.19 0.14" pos="-3.52 18.29 2.01" euler="0 0 0.02" material="rock1"/>
-    <geom name="rock38" type="ellipsoid" size="0.18 0.19 0.10" pos="-12.85 11.28 0.86" euler="0 0 0.59" material="rock2"/>
-    <geom name="rock39" type="ellipsoid" size="0.50 0.57 0.28" pos="11.00 27.75 1.85" euler="0 0 0.74" material="rock0"/>
-    <geom name="rock40" type="ellipsoid" size="0.75 0.59 0.46" pos="25.74 -9.99 2.30" euler="0 0 1.99" material="rock1"/>
-    <geom name="rock41" type="ellipsoid" size="0.35 0.29 0.21" pos="-15.32 -24.16 1.54" euler="0 0 0.25" material="rock2"/>
-    <geom name="rock42" type="ellipsoid" size="0.35 0.32 0.28" pos="-19.08 -9.16 2.11" euler="0 0 2.02" material="rock0"/>
-    <geom name="rock43" type="ellipsoid" size="0.50 0.53 0.35" pos="-20.51 -8.46 2.16" euler="0 0 0.12" material="rock1"/>
-    <geom name="rock44" type="ellipsoid" size="0.18 0.23 0.12" pos="23.63 10.31 1.25" euler="0 0 0.22" material="rock2"/>
-    <geom name="rock45" type="ellipsoid" size="0.35 0.29 0.20" pos="-4.43 -7.40 1.07" euler="0 0 2.46" material="rock0"/>
-    <geom name="rock46" type="ellipsoid" size="0.18 0.16 0.09" pos="-23.86 -0.48 2.01" euler="0 0 2.77" material="rock1"/>
-    <geom name="rock47" type="ellipsoid" size="0.18 0.23 0.15" pos="-13.97 20.60 2.65" euler="0 0 1.13" material="rock2"/>
-    <geom name="rock48" type="ellipsoid" size="0.35 0.42 0.19" pos="8.03 12.06 1.96" euler="0 0 2.53" material="rock0"/>
-    <geom name="rock49" type="ellipsoid" size="0.18 0.22 0.10" pos="18.10 22.44 1.83" euler="0 0 2.07" material="rock1"/>
-    <geom name="rock50" type="ellipsoid" size="0.75 0.83 0.47" pos="-26.39 7.60 1.89" euler="0 0 0.43" material="rock2"/>
-    <geom name="rock51" type="ellipsoid" size="0.25 0.30 0.15" pos="18.89 -12.38 1.66" euler="0 0 2.76" material="rock0"/>
-    <geom name="rock52" type="ellipsoid" size="0.25 0.21 0.13" pos="1.66 -12.85 1.92" euler="0 0 2.34" material="rock1"/>
-    <geom name="rock53" type="ellipsoid" size="0.25 0.22 0.19" pos="-5.64 -6.33 0.79" euler="0 0 1.72" material="rock2"/>
-    <geom name="rock54" type="ellipsoid" size="0.25 0.23 0.16" pos="23.92 -12.27 1.86" euler="0 0 0.22" material="rock0"/>
-    <geom name="rock55" type="ellipsoid" size="0.50 0.42 0.26" pos="14.22 -9.07 1.01" euler="0 0 1.67" material="rock1"/>
-    <geom name="rock56" type="ellipsoid" size="0.35 0.37 0.24" pos="-0.65 1.70 1.00" euler="0 0 3.00" material="rock2"/>
-    <geom name="rock57" type="ellipsoid" size="0.50 0.56 0.33" pos="-1.58 -20.53 2.54" euler="0 0 1.83" material="rock0"/>
-    <geom name="rock58" type="ellipsoid" size="0.18 0.19 0.11" pos="-15.37 -25.95 1.60" euler="0 0 0.06" material="rock1"/>
-    <geom name="rock59" type="ellipsoid" size="0.18 0.18 0.14" pos="-22.48 -9.56 2.27" euler="0 0 0.56" material="rock2"/>
-    <geom name="rock60" type="ellipsoid" size="0.35 0.33 0.23" pos="2.64 16.32 1.56" euler="0 0 2.09" material="rock0"/>
-    <geom name="rock61" type="ellipsoid" size="0.25 0.23 0.17" pos="-19.68 22.57 2.37" euler="0 0 1.86" material="rock1"/>
-    <geom name="rock62" type="ellipsoid" size="0.50 0.52 0.43" pos="21.13 -12.76 1.86" euler="0 0 1.96" material="rock2"/>
-    <geom name="rock63" type="ellipsoid" size="0.25 0.20 0.14" pos="17.30 -26.04 1.69" euler="0 0 1.76" material="rock0"/>
-    <geom name="rock64" type="ellipsoid" size="0.50 0.56 0.35" pos="9.16 -4.11 1.43" euler="0 0 0.60" material="rock1"/>
-    <geom name="rock65" type="ellipsoid" size="0.25 0.28 0.14" pos="27.27 -12.62 2.28" euler="0 0 0.08" material="rock2"/>
-    <geom name="rock66" type="ellipsoid" size="0.50 0.53 0.29" pos="1.54 -16.89 2.25" euler="0 0 1.61" material="rock0"/>
-    <geom name="rock67" type="ellipsoid" size="0.25 0.18 0.19" pos="22.70 2.57 1.89" euler="0 0 1.58" material="rock1"/>
-    <geom name="rock68" type="ellipsoid" size="0.75 0.94 0.46" pos="8.78 -12.18 0.75" euler="0 0 1.32" material="rock2"/>
-    <geom name="rock69" type="ellipsoid" size="0.18 0.22 0.16" pos="3.11 8.84 2.02" euler="0 0 0.86" material="rock0"/>
-    <body name="lander" pos="-24.0 -24.0 1.600">
-      <geom type="box" size="1.1 1.1 0.12" pos="0 0 1.1" material="lander"/>
-      <geom type="box" size="0.8 0.8 0.35" pos="0 0 1.45" material="gold"/>
-      <geom type="cylinder" size="0.05 0.9" pos="1.0 1.0 0.6" euler="0 0.35 0" material="steel"/>
-      <geom type="cylinder" size="0.05 0.9" pos="-1.0 1.0 0.6" euler="0 -0.35 0" material="steel"/>
-      <geom type="cylinder" size="0.05 0.9" pos="1.0 -1.0 0.6" euler="0 0.35 0" material="steel"/>
-      <geom type="cylinder" size="0.05 0.9" pos="-1.0 -1.0 0.6" euler="0 -0.35 0" material="steel"/>
-      <geom type="box" size="0.9 0.04 0.5" pos="0 1.3 1.9" euler="0.5 0 0" material="steel" contype="0" conaffinity="0"/>
+    <geom name="fence0" type="box" size="0.2 30.0 4" pos="29.6 0 3" rgba="0 0 0 0" contype="3" conaffinity="3" friction="0.1 0 0"/>
+    <geom name="fence1" type="box" size="0.2 30.0 4" pos="-29.6 0 3" rgba="0 0 0 0" contype="3" conaffinity="3" friction="0.1 0 0"/>
+    <geom name="fence2" type="box" size="30.0 0.2 4" pos="0 29.6 3" rgba="0 0 0 0" contype="3" conaffinity="3" friction="0.1 0 0"/>
+    <geom name="fence3" type="box" size="30.0 0.2 4" pos="0 -29.6 3" rgba="0 0 0 0" contype="3" conaffinity="3" friction="0.1 0 0"/>
+    <body name="rockb0" pos="22.3208 10.1059 1.6964" quat="0.901580 0 0 0.432612"><geom name="rock0" type="mesh" mesh="rk0" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb1" pos="10.4344 -16.1047 1.1562" quat="-0.835156 0 0 0.550013"><geom name="rock1" type="mesh" mesh="rk1" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb2" pos="2.8044 19.4108 1.0735" quat="-0.393064 0 0 0.919511"><geom name="rock2" type="mesh" mesh="rk2" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb3" pos="20.2920 -11.5954 1.2748" quat="-0.582874 0 0 0.812562"><geom name="rock3" type="mesh" mesh="rk3" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb4" pos="-6.3006 -26.5187 1.2296" quat="0.097087 0 0 0.995276"><geom name="rock4" type="mesh" mesh="rk4" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb5" pos="-2.9080 -11.8716 1.3428" quat="0.980457 0 0 0.196735"><geom name="rock5" type="mesh" mesh="rk5" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb6" pos="-1.9158 -15.9938 1.4459" quat="0.972318 0 0 0.233661"><geom name="rock6" type="mesh" mesh="rk6" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb7" pos="17.0582 -24.2715 1.5930" quat="0.400554 0 0 0.916273"><geom name="rock7" type="mesh" mesh="rk7" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb8" pos="-13.1641 17.5080 0.8955" quat="0.332814 0 0 0.942993"><geom name="rock8" type="mesh" mesh="rk8" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb9" pos="-23.4141 3.8002 1.8164" quat="-0.711234 0 0 0.702956"><geom name="rock9" type="mesh" mesh="rk9" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb10" pos="5.0000 16.9556 1.4360" quat="-0.364769 0 0 0.931098"><geom name="rock10" type="mesh" mesh="rk10" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb11" pos="-20.4351 2.5170 1.4181" quat="-0.552464 0 0 0.833537"><geom name="rock11" type="mesh" mesh="rk11" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb12" pos="3.3138 -22.0066 1.4728" quat="-0.889180 0 0 0.457557"><geom name="rock12" type="mesh" mesh="rk12" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb13" pos="-25.5207 -9.3845 1.1049" quat="0.041512 0 0 0.999138"><geom name="rock13" type="mesh" mesh="rk13" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb14" pos="1.3459 13.7481 1.5281" quat="0.934009 0 0 0.357249"><geom name="rock14" type="mesh" mesh="rk14" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb15" pos="-10.5881 15.7582 1.1488" quat="-0.023912 0 0 0.999714"><geom name="rock15" type="mesh" mesh="rk15" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb16" pos="-18.7377 -20.2094 1.3429" quat="0.436185 0 0 0.899857"><geom name="rock16" type="mesh" mesh="rk16" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb17" pos="-9.4578 14.2901 1.0131" quat="-0.966683 0 0 0.255976"><geom name="rock17" type="mesh" mesh="rk17" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb18" pos="-10.6103 13.2140 0.8118" quat="0.896881 0 0 0.442272"><geom name="rock18" type="mesh" mesh="rk18" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb19" pos="-1.3740 -20.6243 1.4284" quat="0.957972 0 0 0.286862"><geom name="rock19" type="mesh" mesh="rk19" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb20" pos="-9.4331 24.5257 1.7602" quat="0.129826 0 0 0.991537"><geom name="rock20" type="mesh" mesh="rk20" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb21" pos="27.8447 -19.2265 1.2575" quat="0.670902 0 0 0.741546"><geom name="rock21" type="mesh" mesh="rk21" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb22" pos="-2.6355 24.7956 1.2793" quat="-0.720823 0 0 0.693119"><geom name="rock22" type="mesh" mesh="rk22" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb23" pos="-2.9009 -6.3773 0.5945" quat="-0.513227 0 0 0.858253"><geom name="rock23" type="mesh" mesh="rk23" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb24" pos="16.9308 -15.1141 1.2054" quat="0.527779 0 0 0.849382"><geom name="rock24" type="mesh" mesh="rk24" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb25" pos="11.0395 14.3609 1.3659" quat="0.699760 0 0 0.714378"><geom name="rock25" type="mesh" mesh="rk25" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb26" pos="-8.5000 6.1348 0.9191" quat="0.804825 0 0 0.593513"><geom name="rock26" type="mesh" mesh="rk26" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb27" pos="-16.7832 27.5239 1.3967" quat="-0.065674 0 0 0.997841"><geom name="rock27" type="mesh" mesh="rk27" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb28" pos="5.6731 11.3341 1.6263" quat="0.971744 0 0 0.236037"><geom name="rock28" type="mesh" mesh="rk28" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb29" pos="-9.3368 -24.0536 1.3350" quat="0.999560 0 0 0.029654"><geom name="rock29" type="mesh" mesh="rk29" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb30" pos="-14.2790 25.8020 1.4484" quat="0.772353 0 0 0.635194"><geom name="rock30" type="mesh" mesh="rk30" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb31" pos="-19.2773 22.5572 1.1460" quat="-0.146670 0 0 0.989186"><geom name="rock31" type="mesh" mesh="rk31" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb32" pos="-13.4229 4.6839 1.2498" quat="-0.941162 0 0 0.337955"><geom name="rock32" type="mesh" mesh="rk32" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb33" pos="-20.7715 10.8120 0.7753" quat="-0.892355 0 0 0.451335"><geom name="rock33" type="mesh" mesh="rk33" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb34" pos="26.7511 -14.3284 1.1762" quat="0.179692 0 0 0.983723"><geom name="rock34" type="mesh" mesh="rk34" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb35" pos="11.8976 0.1440 1.7259" quat="-0.011756 0 0 0.999931"><geom name="rock35" type="mesh" mesh="rk35" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb36" pos="27.4638 4.4332 1.4858" quat="-0.986834 0 0 0.161735"><geom name="rock36" type="mesh" mesh="rk36" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb37" pos="-19.5036 -5.1806 1.4159" quat="-0.839839 0 0 0.542835"><geom name="rock37" type="mesh" mesh="rk37" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb38" pos="-1.6189 26.6075 1.3575" quat="0.701474 0 0 0.712695"><geom name="rock38" type="mesh" mesh="rk38" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb39" pos="2.2438 -6.6373 1.7151" quat="-0.991954 0 0 0.126596"><geom name="rock39" type="mesh" mesh="rk39" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb40" pos="-0.3924 -1.9382 0.6333" quat="0.498615 0 0 0.866823"><geom name="rock40" type="mesh" mesh="rk40" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb41" pos="23.8486 -24.9578 1.2947" quat="0.688550 0 0 0.725189"><geom name="rock41" type="mesh" mesh="rk41" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb42" pos="9.4868 25.8862 1.5246" quat="0.804151 0 0 0.594425"><geom name="rock42" type="mesh" mesh="rk42" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb43" pos="21.1609 6.8269 1.4749" quat="0.920077 0 0 0.391738"><geom name="rock43" type="mesh" mesh="rk43" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb44" pos="16.8656 23.6546 1.0414" quat="-0.257902 0 0 0.966171"><geom name="rock44" type="mesh" mesh="rk44" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb45" pos="9.2170 -11.7874 1.2642" quat="0.564129 0 0 0.825686"><geom name="rock45" type="mesh" mesh="rk45" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb46" pos="0.2891 21.1241 0.8993" quat="0.585955 0 0 0.810343"><geom name="rock46" type="mesh" mesh="rk46" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb47" pos="-27.1541 -18.9617 1.1635" quat="0.942367 0 0 0.334580"><geom name="rock47" type="mesh" mesh="rk47" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb48" pos="17.4135 17.0504 0.9785" quat="-0.909357 0 0 0.416018"><geom name="rock48" type="mesh" mesh="rk48" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb49" pos="0.6097 -21.6080 1.5500" quat="-0.636381 0 0 0.771375"><geom name="rock49" type="mesh" mesh="rk49" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb50" pos="-4.2699 -4.7651 0.2943" quat="-0.921158 0 0 0.389188"><geom name="rock50" type="mesh" mesh="rk50" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb51" pos="-1.9660 -12.0579 1.4694" quat="-0.986418 0 0 0.164253"><geom name="rock51" type="mesh" mesh="rk51" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb52" pos="-26.3180 27.6939 1.2846" quat="0.835185 0 0 0.549969"><geom name="rock52" type="mesh" mesh="rk52" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb53" pos="-10.9368 5.7239 1.1260" quat="0.391446 0 0 0.920201"><geom name="rock53" type="mesh" mesh="rk53" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb54" pos="25.7994 -21.3450 1.3739" quat="-0.945434 0 0 0.325815"><geom name="rock54" type="mesh" mesh="rk54" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb55" pos="-2.8460 -19.7421 1.5024" quat="0.982888 0 0 0.184203"><geom name="rock55" type="mesh" mesh="rk55" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb56" pos="5.1719 27.0853 1.7230" quat="-0.938531 0 0 0.345195"><geom name="rock56" type="mesh" mesh="rk56" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb57" pos="20.6774 -24.7914 1.2748" quat="-0.390051 0 0 0.920793"><geom name="rock57" type="mesh" mesh="rk57" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb58" pos="24.1580 -27.2890 1.2914" quat="-0.736612 -0.008662 0.003670 0.676250"><freejoint/><geom name="rock58" type="mesh" mesh="rk58" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb59" pos="-11.7701 -23.1202 1.2949" quat="0.354516 -0.015106 0.001801 0.934926"><freejoint/><geom name="rock59" type="mesh" mesh="rk59" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb60" pos="4.6093 4.8732 1.7955" quat="-0.584796 -0.073492 0.000040 0.807844"><freejoint/><geom name="rock60" type="mesh" mesh="rk60" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb61" pos="17.6167 -0.8241 1.4665" quat="-0.886655 -0.005875 -0.019966 0.461963"><freejoint/><geom name="rock61" type="mesh" mesh="rk61" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb62" pos="16.0368 -24.3056 1.5643" quat="0.064814 0.014438 0.014254 0.997691"><freejoint/><geom name="rock62" type="mesh" mesh="rk62" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb63" pos="7.8552 23.2510 1.5223" quat="0.950098 0.058740 0.005692 0.306318"><freejoint/><geom name="rock63" type="mesh" mesh="rk63" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb64" pos="0.6090 23.1947 1.0157" quat="0.958391 0.073989 0.024322 0.274627"><freejoint/><geom name="rock64" type="mesh" mesh="rk64" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb65" pos="-23.3018 11.8609 1.2884" quat="0.999408 0.033325 0.008295 -0.002194"><freejoint/><geom name="rock65" type="mesh" mesh="rk65" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb66" pos="-6.2816 25.9066 1.6269" quat="-0.609177 0.058470 -0.039238 0.789902"><freejoint/><geom name="rock66" type="mesh" mesh="rk66" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb67" pos="12.7813 -20.2347 1.6144" quat="0.537032 -0.167389 0.471723 0.679011"><freejoint/><geom name="rock67" type="mesh" mesh="rk67" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb68" pos="27.9631 23.0760 1.3129" quat="0.995131 -0.059698 -0.058148 0.052615"><freejoint/><geom name="rock68" type="mesh" mesh="rk68" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb69" pos="5.4928 9.6241 1.6164" quat="-0.007505 -0.018416 0.006971 0.999778"><freejoint/><geom name="rock69" type="mesh" mesh="rk69" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb70" pos="6.5303 -25.4017 1.5728" quat="-0.981331 -0.007053 0.015638 0.191557"><freejoint/><geom name="rock70" type="mesh" mesh="rk70" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb71" pos="-5.0436 2.6059 0.4088" quat="-0.600132 -0.054685 -0.050136 0.796453"><freejoint/><geom name="rock71" type="mesh" mesh="rk71" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb72" pos="26.4566 -27.0441 1.3456" quat="-0.998635 0.020056 0.038261 0.029375"><freejoint/><geom name="rock72" type="mesh" mesh="rk72" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb73" pos="-6.0248 12.0414 1.0143" quat="0.723724 0.008346 0.011051 0.689951"><freejoint/><geom name="rock73" type="mesh" mesh="rk73" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb74" pos="18.8537 19.4003 1.0835" quat="0.218418 -0.012924 -0.541883 0.811473"><freejoint/><geom name="rock74" type="mesh" mesh="rk74" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb75" pos="25.7482 -20.2262 1.3232" quat="0.522958 -0.041345 0.068778 0.848572"><freejoint/><geom name="rock75" type="mesh" mesh="rk75" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb76" pos="11.6574 -13.2089 0.8500" quat="-0.825490 0.029019 -0.038716 0.562339"><freejoint/><geom name="rock76" type="mesh" mesh="rk76" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb77" pos="-10.0167 8.8597 1.0034" quat="0.757531 -0.063650 -0.080373 0.644698"><freejoint/><geom name="rock77" type="mesh" mesh="rk77" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb78" pos="12.6508 -2.0111 1.5454" quat="-0.971102 -0.011221 -0.021389 0.237440"><freejoint/><geom name="rock78" type="mesh" mesh="rk78" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb79" pos="-24.7983 15.2209 1.5310" quat="-0.091630 0.007070 -0.020004 0.995567"><freejoint/><geom name="rock79" type="mesh" mesh="rk79" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb80" pos="10.8976 7.7296 1.6525" quat="0.120806 0.019654 0.049142 0.991264"><freejoint/><geom name="rock80" type="mesh" mesh="rk80" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb81" pos="-27.0205 -0.0715 1.7755" quat="0.439068 0.000752 -0.032020 0.897883"><freejoint/><geom name="rock81" type="mesh" mesh="rk81" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb82" pos="21.9196 -21.1311 1.2667" quat="-0.622067 -0.027163 0.101937 0.775824"><freejoint/><geom name="rock82" type="mesh" mesh="rk82" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <body name="rockb83" pos="-7.7022 16.2584 1.0590" quat="-0.687846 -0.239838 0.004303 0.685075"><freejoint/><geom name="rock83" type="mesh" mesh="rk83" group="3" contype="3" conaffinity="3" friction="0.75 0.01 0.001" density="2900"/></body>
+    <!-- collision shapes only; the lander model is built in visuals.js -->
+    <body name="lander" pos="-24.0 -24.0 1.142">
+      <geom type="cylinder" size="0.95 0.2" pos="0 0 1.05" rgba="0 0 0 0" contype="3" conaffinity="3"/>
+      <geom type="capsule" size="0.045" fromto="0.000 0.800 0.95 0.000 1.350 0.08" rgba="0 0 0 0" contype="3" conaffinity="3"/>
+      <geom type="capsule" size="0.045" fromto="-0.693 -0.400 0.95 -1.169 -0.675 0.08" rgba="0 0 0 0" contype="3" conaffinity="3"/>
+      <geom type="capsule" size="0.045" fromto="0.693 -0.400 0.95 1.169 -0.675 0.08" rgba="0 0 0 0" contype="3" conaffinity="3"/>
     </body>
-    <body name="beacon_alpha" mocap="true" pos="-7.0 -15.0 1.659">
-      <geom type="cylinder" size="0.5 4" pos="0 0 4" material="beacon_a" contype="0" conaffinity="0"/></body>
-    <body name="beacon_sample" mocap="true" pos="15.0 11.0 1.659">
-      <geom type="cylinder" size="0.5 4" pos="0 0 4" material="beacon_s" contype="0" conaffinity="0"/></body>
-    <body name="beacon_home" mocap="true" pos="-20.0 -24.0 1.600">
-      <geom type="cylinder" size="0.5 4" pos="0 0 4" material="beacon_h" contype="0" conaffinity="0"/></body>
-    <body name="sample" mocap="true" pos="15.0 11.0 1.859">
-      <geom type="capsule" size="0.07 0.12" material="sample_mat" contype="0" conaffinity="0"/></body>
-    <body name="husky" pos="-20.0 -24.0 1.772" quat="1 0 0 0">
+    <body name="beacon_alpha" mocap="true" pos="-7.0 -15.0 1.331">
+      <geom type="cylinder" size="0.012 0.95" pos="0 0 0.95" material="mast" contype="0" conaffinity="0"/>
+      <geom type="sphere" size="0.035" pos="0 0 1.95" material="strobe_a" contype="0" conaffinity="0"/></body>
+    <body name="beacon_sample" mocap="true" pos="15.0 11.0 1.766">
+      <geom type="cylinder" size="0.012 0.95" pos="0 0 0.95" material="mast" contype="0" conaffinity="0"/>
+      <geom type="sphere" size="0.035" pos="0 0 1.95" material="strobe_s" contype="0" conaffinity="0"/></body>
+    <body name="beacon_home" mocap="true" pos="-20.0 -24.0 1.149">
+      <geom type="cylinder" size="0.012 0.95" pos="0 0 0.95" material="mast" contype="0" conaffinity="0"/>
+      <geom type="sphere" size="0.035" pos="0 0 1.95" material="strobe_h" contype="0" conaffinity="0"/></body>
+    <body name="sample" mocap="true" pos="15.0 11.0 1.966">
+      <geom type="capsule" size="0.0135 0.06" material="sample_mat" contype="0" conaffinity="0"/></body>
+    <body name="husky" pos="-15.5 -25.5 1.335" quat="1 0 0 0">
       <freejoint name="husky_free"/>
       <inertial mass="46.034" pos="0 0 0.062" diaginertia="0.6022 1.7386 2.0296"/>
       <geom type="mesh" mesh="base_link" material="husky_black" contype="0" conaffinity="0" mass="0"/>
       <geom type="mesh" mesh="top_chassis" material="husky_yellow" contype="0" conaffinity="0" mass="0"/>
       <geom type="mesh" mesh="user_rail" pos="0.0 0 0.2237" material="steel" contype="0" conaffinity="0" mass="0"/>
       <geom type="mesh" mesh="top_plate" pos="0 0 0.2237" material="steel" contype="0" conaffinity="0" mass="0"/>
-      <geom type="box" size="0.04 0.285 0.05" pos="0.47 0 0.06" material="husky_black" contype="0" conaffinity="0" mass="0"/>
-      <geom type="box" size="0.04 0.285 0.05" pos="-0.47 0 0.06" material="husky_black" contype="0" conaffinity="0" mass="0"/>
+      <geom type="box" size="0.03 0.27 0.03" pos="0.455 0 0.06" material="husky_black" contype="0" conaffinity="0" mass="0"/>
+      <geom type="box" size="0.03 0.27 0.03" pos="-0.455 0 0.06" material="husky_black" contype="0" conaffinity="0" mass="0"/>
       <geom name="chassis_low" type="box" size="0.4937 0.28545 0.0309" pos="0 0 0.0619" mass="0" friction="0.6 0.01 0.001" rgba="0 0 0 0"/>
       <geom name="chassis_top" type="box" size="0.395 0.28545 0.0519" pos="0 0 0.1756" mass="0" friction="0.6 0.01 0.001" rgba="0 0 0 0"/>
-      <geom type="box" size="0.05 0.06 0.045" pos="0.5 0 0.04" material="husky_black" contype="0" conaffinity="0" mass="0"/>
-      <geom type="cylinder" size="0.035 0.02" pos="0.5 0 0.095" material="steel" contype="0" conaffinity="0" mass="0"/>
       <site name="lidar" pos="0.5 0 0.05" size="0.01"/>
       <site name="bumper" type="box" size="0.52 0.31 0.12" pos="0 0 0.12" rgba="0 0 0 0"/>
       <site name="imu" pos="0.19 0 0.149"/>
       <body name="wheel_fl" pos="0.256 0.2775 0.03282">
         <joint name="wj_fl" axis="0 1 0" damping="0.2" armature="0.01"/>
-        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.75 0.01 0.001" material="tire" condim="3"/>
+        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.7 0.01 0.001" rgba="0 0 0 0" condim="3" contype="2" conaffinity="2"/>
         <geom type="mesh" mesh="wheel" contype="0" conaffinity="0" material="tire" mass="0"/>
       </body>
       <body name="wheel_fr" pos="0.256 -0.2775 0.03282">
         <joint name="wj_fr" axis="0 1 0" damping="0.2" armature="0.01"/>
-        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.75 0.01 0.001" material="tire" condim="3"/>
+        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.7 0.01 0.001" rgba="0 0 0 0" condim="3" contype="2" conaffinity="2"/>
         <geom type="mesh" mesh="wheel" contype="0" conaffinity="0" material="tire" mass="0"/>
       </body>
       <body name="wheel_rl" pos="-0.256 0.2775 0.03282">
         <joint name="wj_rl" axis="0 1 0" damping="0.2" armature="0.01"/>
-        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.75 0.01 0.001" material="tire" condim="3"/>
+        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.7 0.01 0.001" rgba="0 0 0 0" condim="3" contype="2" conaffinity="2"/>
         <geom type="mesh" mesh="wheel" contype="0" conaffinity="0" material="tire" mass="0"/>
       </body>
       <body name="wheel_rr" pos="-0.256 -0.2775 0.03282">
         <joint name="wj_rr" axis="0 1 0" damping="0.2" armature="0.01"/>
-        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.75 0.01 0.001" material="tire" condim="3"/>
+        <geom type="cylinder" size="0.1651 0.05715" euler="1.5708 0 0" mass="2.64" friction="0.7 0.01 0.001" rgba="0 0 0 0" condim="3" contype="2" conaffinity="2"/>
         <geom type="mesh" mesh="wheel" contype="0" conaffinity="0" material="tire" mass="0"/>
       </body>
     </body>
   </worldbody>
   <actuator>
-    <velocity name="a_fl" joint="wj_fl" kv="150" ctrlrange="-14 14" forcerange="-400 400"/>
-    <velocity name="a_fr" joint="wj_fr" kv="150" ctrlrange="-14 14" forcerange="-400 400"/>
-    <velocity name="a_rl" joint="wj_rl" kv="150" ctrlrange="-14 14" forcerange="-400 400"/>
-    <velocity name="a_rr" joint="wj_rr" kv="150" ctrlrange="-14 14" forcerange="-400 400"/>
+    <velocity name="a_fl" joint="wj_fl" kv="150" ctrlrange="-14 14" forcerange="-24 24"/>
+    <velocity name="a_fr" joint="wj_fr" kv="150" ctrlrange="-14 14" forcerange="-24 24"/>
+    <velocity name="a_rl" joint="wj_rl" kv="150" ctrlrange="-14 14" forcerange="-24 24"/>
+    <velocity name="a_rr" joint="wj_rr" kv="150" ctrlrange="-14 14" forcerange="-24 24"/>
   </actuator>
   <sensor>
     <touch name="bump" site="bumper"/>

@@ -57,7 +57,7 @@ export class Lidar {
     this.angles = new Float32Array(beams);
     for (let i = 0; i < beams; i++) this.angles[i] = -fov / 2 + (fov * i) / (beams - 1);
   }
-  /** world: { ground(x,y), rocks: [[x,y,s,sy,sz,yaw]...] }. truth: { x, y, z, yaw } with z = base height. */
+  /** world: { ground(x,y), rocksNear(x,y) } where a rock is { p, q, s, sy, sz, planes } (see makeWorld). truth: { x, y, z, yaw } with z = base height. */
   scan(truth, world, rng) {
     const ranges = new Float32Array(this.beams), zl = truth.z + this.height;
     const ox = truth.x + this.mount * Math.cos(truth.yaw), oy = truth.y + this.mount * Math.sin(truth.yaw);
@@ -86,27 +86,33 @@ export class Lidar {
     for (const b of world.boxes || []) {
       if (Math.abs(x - b.x) < b.hx && Math.abs(y - b.y) < b.hy && zl > b.z0 && zl < b.z1) return true;
     }
-    for (const [rx, ry, s, sy, sz, yaw] of world.rocksNear(x, y)) {
-      const dx = x - rx, dy = y - ry, c = Math.cos(yaw), sn = Math.sin(yaw);
-      const u = (dx * c + dy * sn) / s, v = (-dx * sn + dy * c) / (s * sy);
-      const zc = world.ground(rx, ry) + s * sz * 0.35, w = (zl - zc) / (s * sz);
-      if (u * u + v * v + w * w < 1) return true;
+    // Boulders: the same planes their collision hulls were cut from, in the rock's own frame.
+    for (const r of world.rocksNear(x, y)) {
+      const dx = x - r.p[0], dy = y - r.p[1], dz = zl - r.p[2], m = r.m;
+      const u = (m[0] * dx + m[3] * dy + m[6] * dz) / r.s, v = (m[1] * dx + m[4] * dy + m[7] * dz) / (r.s * r.sy), w = (m[2] * dx + m[5] * dy + m[8] * dz) / (r.s * r.sz);
+      if (u * u + v * v + w * w >= 1) continue;
+      let inside = true; for (const f of r.planes) if (f[0] * u + f[1] * v + f[2] * w > f[3]) { inside = false; break; }
+      if (inside) return true;
     }
     return false;
   }
 }
 
-/** Indexes boulders in a coarse grid so lidar rays only test nearby ones. */
+/** Indexes boulders in a coarse grid so lidar rays only test nearby ones. Call index() after rocks moved. */
 export function makeWorld(ground, rocks, half, boxes = []) {
-  const cell = 4, n = Math.ceil((2 * half) / cell), buckets = Array.from({ length: n * n }, () => []);
-  for (const r of rocks) {
-    const reach = r[2] * Math.max(1, r[3]) + 0.1;
-    for (let gx = Math.floor((r[0] - reach + half) / cell); gx <= Math.floor((r[0] + reach + half) / cell); gx++)
-      for (let gy = Math.floor((r[1] - reach + half) / cell); gy <= Math.floor((r[1] + reach + half) / cell); gy++)
-        if (gx >= 0 && gy >= 0 && gx < n && gy < n) buckets[gy * n + gx].push(r);
-  }
-  const none = [];
-  return { ground, rocks, boxes, rocksNear: (x, y) => { const gx = Math.floor((x + half) / cell), gy = Math.floor((y + half) / cell); return gx < 0 || gy < 0 || gx >= n || gy >= n ? none : buckets[gy * n + gx]; } };
+  const cell = 2, n = Math.ceil((2 * half) / cell), none = []; let buckets;
+  const index = () => {
+    buckets = Array.from({ length: n * n }, () => []);
+    for (const r of rocks) {
+      const [w, x, y, z] = r.q; r.m = [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)];
+      const reach = r.s * Math.max(1, r.sy) + 0.05;
+      for (let gx = Math.floor((r.p[0] - reach + half) / cell); gx <= Math.floor((r.p[0] + reach + half) / cell); gx++)
+        for (let gy = Math.floor((r.p[1] - reach + half) / cell); gy <= Math.floor((r.p[1] + reach + half) / cell); gy++)
+          if (gx >= 0 && gy >= 0 && gx < n && gy < n) buckets[gy * n + gx].push(r);
+    }
+  };
+  index();
+  return { ground, rocks, boxes, index, rocksNear: (x, y) => { const gx = Math.floor((x + half) / cell), gy = Math.floor((y + half) / cell); return gx < 0 || gy < 0 || gx >= n || gy >= n ? none : buckets[gy * n + gx]; } };
 }
 
 export class SlamSystem {

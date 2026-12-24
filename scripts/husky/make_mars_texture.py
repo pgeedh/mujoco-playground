@@ -22,5 +22,5 @@ w1 = np.sin(np.linspace(0, np.pi, n)) ** 2
 w = (w1[:, None] * w1[None, :])[:, :, None]
 shifted = np.roll(np.roll(out, n // 2, axis=0), n // 2, axis=1)
 tile = out * w + shifted * (1 - w)
-Image.fromarray((tile * 255).astype("uint8")).save("web/assets/scenes/rover_mars/assets/mars_ground.png", optimize=True)
+Image.fromarray((tile * 255).astype("uint8")).save("web/assets/textures/mars/nasa_ground.jpg", quality=88)
 print("texture", tile.shape, "mean", tile.mean(axis=(0, 1)).round(2))
