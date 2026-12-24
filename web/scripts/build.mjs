@@ -10,6 +10,7 @@ rmSync(OUT, { recursive: true, force: true }); mkdirSync(`${OUT}/build`, { recur
 
 // 1. Static assets, except the scene sources (packed below).
 cpSync("assets", `${OUT}/assets`, { recursive: true, filter: (s) => !s.includes(".DS_Store") && !/assets\/scenes\/[^/]+\/(assets|.*\.xml|manifest\.json)/.test(s) });
+cpSync("favicon.ico", `${OUT}/favicon.ico`);
 
 // 2. Scenes: [uint32 header length][JSON [[name, bytes]...]][contents], gzipped.
 const packs = {};
