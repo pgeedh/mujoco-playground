@@ -3,7 +3,7 @@
 export const HOWTO = {
   g1: {
     goal: ["Walk through the plant and watch the dose rate. It climbs as you get close to a radioactive leak.", "Stand near a leak and plant a flag. Three of the six steaming pipes are radioactive.", "Go back to the green pad at the control terminal and file your report."],
-    keys: [["W S", "Walk forward, back"], ["A D", "Turn"], ["F", "Plant a flag"], ["G", "Take the last flag back"], ["Enter", "Report at the green pad"], ["M", "Bigger map"]],
+    keys: [["W S", "Walk forward, back"], ["A D", "Turn"], ["Q E", "Sidestep"], ["Shift", "Walk faster"], ["F", "Plant a flag"], ["G", "Take the last flag back"], ["Enter", "Report at the green pad"], ["M", "Bigger map"]],
     coach: [{ cap: "W", codes: ["KeyW"], hold: 1.2, text: "Hold W to walk forward." }, { cap: "A D", codes: ["KeyA", "KeyD"], hold: 0.8, text: "Hold A or D to turn." }, { cap: "F", codes: ["KeyF"], text: "Press F to plant a flag. Do this next to a leak." }, { cap: "G", codes: ["KeyG"], text: "Press G to take that practice flag back." }],
     go: "Follow the rising dose rate at the bottom left. Leaks are usually behind something.",
   },

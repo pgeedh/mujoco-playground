@@ -159,8 +159,6 @@ export class MuJoCoDemo {
     this._setView(env.camera);
     const help = document.getElementById('help-keys');
     if (help) help.innerHTML = env.help;
-    const mission = document.getElementById('mission-line');
-    if (mission) mission.textContent = 'Mission: ' + env.mission;
     await loadWorld(this, id);
     this.bench.attach(env, this.controller, () => this.data);
     this.mujoco_time = performance.now();

@@ -15,7 +15,7 @@ export const ENVS = [
     mission: "Reactor 3 is leaking. Walk the plant with your dosimeter, find the radioactive leaks among the steaming pipes, flag them and report back before the radiation kills your electronics.",
     dir: "g1_plant", scene: "g1_plant/plant.xml", timeLimit: 300,
     load: () => robot(import("../robots/g1/controller.js"), import("../robots/g1/visuals.js"), "G1"),
-    help: "<b>W A S D</b> walk / turn &nbsp;·&nbsp; <b>F</b> plant a flag on a leak &nbsp;·&nbsp; <b>G</b> undo flag &nbsp;·&nbsp; <b>Enter</b> report (at the green terminal pad) &nbsp;·&nbsp; <b>Space</b> jump &nbsp;·&nbsp; <b>C</b> camera &nbsp;·&nbsp; <b>M</b> map",
+    help: "<b>W A S D</b> walk / turn &nbsp;·&nbsp; <b>Q / E</b> sidestep &nbsp;·&nbsp; <b>Shift</b> fast &nbsp;·&nbsp; <b>Z</b> precise &nbsp;·&nbsp; <b>F</b> plant a flag &nbsp;·&nbsp; <b>G</b> undo flag &nbsp;·&nbsp; <b>Enter</b> report (green pad) &nbsp;·&nbsp; <b>Space</b> jump &nbsp;·&nbsp; <b>C</b> camera &nbsp;·&nbsp; <b>M</b> map",
     camera: { pos: [-2.4, 2.1, 1.7], target: [3.5, 0.9, -0.2] },
     camModes: "fpv",
   },
