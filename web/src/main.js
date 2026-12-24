@@ -163,8 +163,9 @@ export class MuJoCoDemo {
 
     // Sky, fog, lights, exposure and set dressing belong to the mission (robots/*/visuals.js).
     this.pipeline.resetLook();
-    this.visuals = env.visuals(this);
-    await this.visuals.load();
+    const visuals = env.visuals(this);
+    await visuals.load();
+    this.visuals = visuals;            // only updated once fully loaded
     this.cameraMode = env.camModes === 'chase' ? 'chase' : 'third';
     this.controls.enabled = this.cameraMode !== 'chase';
     this._camIndex = 0;
@@ -300,9 +301,9 @@ export class MuJoCoDemo {
     // Rover chase camera: behind and above, smoothed.
     if (this.cameraMode === 'chase' && this.controller.chaseTarget) {
       const t = this.controller.chaseTarget(this.data);
-      const back = 5.0, up = 2.6;
+      const back = 5.0, up = 1.9;
       const cx = t.x - Math.cos(t.yaw) * back, cy = t.y - Math.sin(t.yaw) * back, cz = t.z + up;
-      const want = new THREE.Vector3(cx, cz, -cy), look = new THREE.Vector3(t.x, t.z + 0.4, -t.y);
+      const want = new THREE.Vector3(cx, cz, -cy), look = new THREE.Vector3(t.x, t.z + 0.9, -t.y);
       if (!this._chasePos) { this._chasePos = want.clone(); this._chaseLook = look.clone(); }
       this._chasePos.lerp(want, 0.08); this._chaseLook.lerp(look, 0.15);
       this.camera.position.copy(this._chasePos); this.camera.lookAt(this._chaseLook);

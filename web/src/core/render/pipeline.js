@@ -12,6 +12,15 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 const LEVELS = ["low", "medium", "high"];
 
+// One NaN/Inf pixel would be smeared over the whole frame by the bloom blur, so clean the HDR image first.
+const SanitizeShader = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){ vec4 c=texture2D(tDiffuse,vUv); bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));
+      gl_FragColor=any(bad)?vec4(0.,0.,0.,1.):vec4(clamp(c.rgb,0.,200.),1.); }`,
+};
+
 // Runs after tone mapping, in display space.
 const GradeShader = {
   uniforms: { tDiffuse: { value: null }, time: { value: 0 }, grain: { value: 0.025 }, vignette: { value: 0.25 }, saturation: { value: 1 }, contrast: { value: 1 }, tint: { value: new THREE.Color(1, 1, 1) } },
@@ -28,7 +37,7 @@ class SceneAOPass extends GTAOPass {
   _overrideVisibility() {
     super._overrideVisibility();
     const cache = this._visibilityCache;
-    this.scene.traverse((o) => { if (o.isMesh && o.visible && (o.userData.noAO || (o.material && o.material.transparent))) { o.visible = false; cache.push(o); } });
+    this.scene.traverse((o) => { if ((o.isMesh || o.isSprite) && o.visible && (o.userData.noAO || (o.material && o.material.transparent))) { o.visible = false; cache.push(o); } });
   }
 }
 
@@ -85,6 +94,7 @@ export class RenderPipeline {
       g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, rings: 2, samples: 12 });
       c.addPass(g);
     }
+    c.addPass(new ShaderPass(SanitizeShader));
     c.addPass(this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.15, 0.5, 1));
     c.addPass(new OutputPass());
     c.addPass(this.grade = new ShaderPass(GradeShader));
