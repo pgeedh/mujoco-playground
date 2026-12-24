@@ -28,6 +28,13 @@ try {
   check("tutorial completes by doing it", !(await page.isVisible("#coach"))); check("mission starts fresh", await page.evaluate(() => demo.bench.state === "ready" && !demo.bench.hold)); await shot("play");
   await page.evaluate(() => { demo.bench.state = "running"; demo.bench.time = 88; demo.bench._finish(false); }); await page.waitForSelector("#endcard:not([hidden])"); await page.waitForTimeout(500); await shot("end");
   console.log("links", JSON.stringify(await page.$$eval("#endcard a", (a) => a.map((x) => x.href))));
+  if (mode === "phone") {
+    await page.click("#endcard [data-a=next]"); await page.waitForTimeout(2500); check("film plays", await page.evaluate(() => { const v = document.querySelector("#film video"); return !document.getElementById("film").hidden && v.currentTime > 0.5; })); await shot("film");
+    check("caption shows", await page.evaluate(() => document.querySelector("#film p.on")?.textContent.length > 5));
+    await page.click("#film button"); const last = id === "g1";
+    if (last) { await page.waitForSelector("#endcard:not([hidden])"); check("finale card", (await page.textContent("#endcard .out")) === "The end"); await shot("finale"); }
+    else { await page.waitForFunction(() => document.querySelector("#loader button").textContent === "Start mission"); await page.click("#loader button"); await page.waitForTimeout(500); check("film replaces the story intro", await page.evaluate(() => !demo.storyboard.active && !demo.params.paused)); console.log("now in", await page.evaluate(() => demo.env.id)); }
+  }
   if (mode === "desktop") {
     await page.click("#endcard [data-a=retry]"); check("play again resets", await page.evaluate(() => demo.bench.state === "ready" && document.getElementById("endcard").hidden));
     await page.evaluate(() => { demo.bench.state = "running"; demo.bench._finish(false); }); await page.waitForSelector("#endcard:not([hidden])"); await page.click("#endcard [data-a=menu]"); check("all missions returns home", await page.isVisible("#menu"));

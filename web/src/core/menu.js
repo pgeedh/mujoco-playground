@@ -1,5 +1,6 @@
 // Home screen: three full-height mission panels (one per environment in envs.js) that open up as you point at them.
 import { ENVS } from "./envs.js";
+import { CHAPTERS } from "./home/chapters.js";
 import { SUBSTACK, TADASHI } from "./home/links.js";
 import { bestScore } from "./home/scores.js";
 
@@ -29,7 +30,6 @@ const CSS = `
 #menu footer a{color:#f5f3ef;text-underline-offset:3px}
 #menu footer span{margin-right:auto}
 #menu footer img{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
-#menu .kb{display:none}@media (hover:none) and (pointer:coarse){#menu .kb{display:inline}}
 #change-robot{position:fixed;top:10px;left:10px;z-index:1000;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:13px "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55)}
 #change-robot:hover{background:rgba(0,0,0,.75)}
 @media (max-width:760px){#menu .cards{flex-direction:column}#menu .txt{padding:14px 16px}#menu header p{font-size:14px}}
@@ -40,9 +40,9 @@ const CSS = `
 export function initMenu({ onStart, onOpen, isBusy = () => false }) {
   const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
   const menu = document.createElement("div"); menu.id = "menu";
-  menu.innerHTML = `<header><h1>Can you operate a robot?</h1><p>Pick a mission. The robots run on real physics, right here in your browser, and every run is scored.<span class="kb"> You’ll need a keyboard to drive them.</span></p></header>
+  menu.innerHTML = `<header><h1>Can you operate a robot?</h1><p>One story, three robots. Start on Mars or jump in anywhere. It all runs on real physics, right here in your browser.</p></header>
     <div class="cards">${ENVS.map((r, i) => `<button class="card" data-id="${r.id}" style="--a:${r.accent};--f:${r.focus || "50% 50%"}">
-      <img src="./assets/home/${r.id}.webp" alt="" draggable="false"><span class="txt"><span class="robot">${r.name}</span><b>${r.title}</b>
+      <img src="./assets/home/${r.id}.webp" alt="" draggable="false"><span class="txt"><span class="robot">Chapter ${CHAPTERS[r.id].n}, ${r.name}</span><b>${r.title}</b>
       <span class="more"><span class="in"><p>${r.pitch}</p><span class="go">Play (${i + 1})</span><span class="best"></span></span></span></span></button>`).join("")}</div>
     <footer><span>Made by Pruthvi Geedh</span><a href="${SUBSTACK("home")}" target="_blank" rel="noopener">Physical I/O newsletter</a><a href="${TADASHI("home")}" target="_blank" rel="noopener"><img src="./assets/home/tadashi.webp" alt="">Tadashi for robotics papers</a></footer>`;
   document.body.appendChild(menu);

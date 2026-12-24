@@ -4,7 +4,7 @@ import { m2t } from "../../core/briefing.js";
 export function frankaStory() {
   return [
     { kicker: "BSL-4 biosafety lab · 02:14", title: "Containment breach", stamp: "LEVEL 4", alarm: true,
-      text: "A sample of the engineered NX-7 virus has leaked in the cold room. The staff are out. The building purge starts in four minutes, and everything still on the bench goes to the incinerator, including the only samples that could lead to a vaccine.",
+      text: "The rock from Mars was not a fossil. Something in it, now called NX-7, woke up and got loose in the cold room. The staff are out. The building purge starts in four minutes and burns everything left on the bench, including the only samples that could lead to a vaccine.",
       cam: { pos: m2t(-1.9, -1.9, 1.5), target: m2t(0, 0.1, 0.55) } },
     { kicker: "Two arms, two zones", title: "Neither can do it alone",
       text: "Two Franka arms are all that is left. The LEFT arm can only reach the sample rack on the left. The RIGHT arm can only reach the biohazard case on the right. A tube that leaves the bench, or bursts on a hard hit, is a spill.",

@@ -1,6 +1,7 @@
 // Hands-on tutorial on the first run of each mission: one control at a time, ticked off when the player does it.
 // The mission clock is held while it runs and the mission starts fresh afterwards. H replays it.
 import { HOWTO, KBD, caps } from "./howto.js";
+import { isTablet } from "./device.js";
 
 const CSS = `${KBD}
 #coach{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:1200;box-sizing:border-box;width:min(430px,calc(100vw - 24px));padding:18px 20px;border-radius:12px;background:rgba(18,21,23,.92);color:#f5f3ef;font:17px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
@@ -38,14 +39,14 @@ export class Coach {
     this._t = performance.now(); cancelAnimationFrame(this._raf); this._raf = requestAnimationFrame(() => this._tick());
   }
   _show(cap, text, foot) {
-    const [a, b] = this.el.querySelectorAll(".row span"); a.innerHTML = caps(cap); b.textContent = text; this.el.querySelector(".foot span").textContent = foot; this._fill(0);
+    const [a, b] = this.el.querySelectorAll(".row span"); a.innerHTML = cap && caps(cap); a.hidden = !cap; b.textContent = text; this.el.querySelector(".foot span").textContent = foot; this._fill(0);
   }
   _fill(f) { this.el.querySelector(".fill i").style.transform = `scaleX(${f})`; }
   _next() {
     this.el.classList.remove("ok"); this.i++; this.held = 0; this.wait = 0;
     const s = this.steps[this.i]; if (!s) return this.stop(true);
     this.fresh = !s.codes.some((c) => this.down.has(c));
-    this._show(s.cap, s.text, `Practice ${this.i + 1} of ${this.steps.length}, the clock is stopped`);
+    this._show(isTablet ? "" : s.cap, isTablet ? s.tap : s.text, `Practice ${this.i + 1} of ${this.steps.length}, the clock is stopped`);
   }
   _tick() {
     if (!this.active) return;

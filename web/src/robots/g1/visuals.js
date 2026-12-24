@@ -85,7 +85,7 @@ export class G1Visuals extends Visuals {
     const dome = new THREE.LatheGeometry([[0.085, 0], [0.085, 0.09], [0.07, 0.14], [0.035, 0.17], [0.0001, 0.175]].map((p) => new THREE.Vector2(...p)), 28);
     this.beacons = BEACONS.map((p, i) => {
       const g = new THREE.Group(); g.position.copy(V(...p)); const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.07, 28), this.m.black); base.position.y = -0.035; const mat = this.m.beacon.clone(); g.add(base, new THREE.Mesh(dome, mat)); this.root.add(g);
-      let spot = null; if (i === 0) { spot = new THREE.SpotLight(0xff2010, 0, 16, 0.55, 0.9, 1.6); spot.position.set(0, 0.1, 0); g.add(spot, spot.target); } return { g, mat, spot, phase: i * 1.7 };
+      let spot = null; if (i === 0) { spot = new THREE.SpotLight(0xff2010, 0, 16, 0.85, 1, 1.6); spot.position.set(0, 0.1, 0); g.add(spot, spot.target); } return { g, mat, spot, phase: i * 1.7 };
     });
     const tl = new THREE.PointLight(0x7fd8ff, 2.2, 4, 2); tl.position.copy(V(this.cfg.terminal[0], this.cfg.terminal[1] + 0.3, 1.45)); this.root.add(tl);
   }
@@ -175,7 +175,7 @@ export class G1Visuals extends Visuals {
     this._emit += dt * paused; for (; this._emit > 0; this._emit -= 1 / 62) for (const c of this.cfg.candidates) { const v = 6.5 + Math.random() * 3.5, j = () => (Math.random() - 0.5) * 1.3; if (Math.random() < 0.9) this.steam.emit(c.x + c.dir[0] * 0.1, c.z + c.dir[2] * 0.1, -(c.y + c.dir[1] * 0.1), c.dir[0] * v + j(), c.dir[2] * v + j() * 0.7, -c.dir[1] * v + j(), { life: 1.4 + Math.random() * 1.3, size: 0.7 + Math.random() * 0.6 }); }
     if (Math.random() < dt * 4) this.mist.emit(Math.random() * 22 - 2, 0.8 + Math.random() * 3, Math.random() * 16 - 8, (Math.random() - 0.5) * 0.2, 0.02, (Math.random() - 0.5) * 0.2);
     this.steam.update(dt * paused); this.mist.update(dt * paused); this.shaft.uniforms.t.value = t;
-    for (const b of this.beacons) { const a = t * 4.2 + b.phase, f = Math.max(0, Math.cos(a)); b.mat.emissiveIntensity = 1.5 + 14 * f ** 4; if (b.spot) { b.spot.intensity = 20; b.spot.target.position.set(Math.cos(a) * 4, -0.5, Math.sin(a) * 4); } }
+    for (const b of this.beacons) { const a = t * 4.2 + b.phase, f = Math.max(0, Math.cos(a)); b.mat.emissiveIntensity = 1.5 + 14 * f ** 4; if (b.spot) { b.spot.intensity = 7; b.spot.target.position.set(Math.cos(a) * 4, -0.5, Math.sin(a) * 4); } }
     this._screenT += dt; if (this._screenT > 0.2) { this._screenT = 0; this._drawScreens(mi); }
     this._syncFlags(mi.tags); const hit = Math.min(1, Math.log10(1 + mi.doseRate / 60) / 1.8); this.pipeline.look.grain = this.baseGrain + 0.16 * hit * hit;       // gamma hits speckle the camera sensor
     this._tuneAO(); this._renderMirror();

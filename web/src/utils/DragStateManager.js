@@ -26,8 +26,6 @@ export class DragStateManager {
         this.arrow.cone.material.opacity = 0.5;
         this.arrow.visible = false;
 
-        this.previouslySelected = null;
-        this.highlightColor = 0xff0000;  // 0x777777
 
         this.localHit = new Vector3();
         this.worldHit = new Vector3();
@@ -36,8 +34,6 @@ export class DragStateManager {
         container.addEventListener( 'pointerdown', this.onPointer.bind(this), true );
         document.addEventListener( 'pointermove', this.onPointer.bind(this), true );
         document.addEventListener( 'pointerup'  , this.onPointer.bind(this), true );
-        document.addEventListener( 'pointerout' , this.onPointer.bind(this), true );
-        container.addEventListener( 'dblclick', this.onPointer.bind(this), false );
     }
     updateRaycaster(x, y) {
         var rect = this.renderer.domElement.getBoundingClientRect();
@@ -49,23 +45,23 @@ export class DragStateManager {
         this.physicsObject = null;
         this.updateRaycaster(x, y);
         let intersects = this.raycaster.intersectObjects(this.scene.children);
-        for (let i = 0; i < intersects.length; i++) {
-            let obj = intersects[i].object;
-            if (obj.bodyID && obj.bodyID > 0) {
-                this.physicsObject = obj;
-                this.grabDistance = intersects[0].distance;
-                let hit = this.raycaster.ray.origin.clone();
-                hit.addScaledVector(this.raycaster.ray.direction, this.grabDistance);
-                this.arrow.position.copy(hit);
-                //this.physicsObject.startGrab(hit);
-                this.active = true;
-                this.controls.enabled = false;
-                this.localHit = obj.worldToLocal(hit.clone());
-                this.worldHit.copy(hit);
-                this.currentWorld.copy(hit);
-                this.arrow.visible = true;
-                break;
-            }
+        for (const { object, distance } of intersects) {
+            // Detailed props are attached to the MuJoCo body groups, so look up the tree for the body they belong to.
+            let obj = object, shown = true;
+            while (obj && !(obj.bodyID > 0)) { shown = shown && obj.visible; obj = obj.parent; }
+            if (!obj || !shown || !obj.visible) { continue; }
+            this.physicsObject = obj;
+            this.grabDistance = distance;
+            const hit = this.raycaster.ray.origin.clone().addScaledVector(this.raycaster.ray.direction, distance);
+            this.arrow.position.copy(hit);
+            this.active = true;
+            this._controlsWere = this.controls.enabled;
+            this.controls.enabled = false;
+            this.localHit = obj.worldToLocal(hit.clone());
+            this.worldHit.copy(hit);
+            this.currentWorld.copy(hit);
+            this.arrow.visible = true;
+            break;
         }
     }
     move(x, y) {
@@ -76,10 +72,6 @@ export class DragStateManager {
             this.currentWorld.copy(hit);
 
             this.update();
-
-            if (this.physicsObject != null) {
-                //this.physicsObject.moveGrabbed(hit);
-            }
         }
     }
     update() {
@@ -91,45 +83,22 @@ export class DragStateManager {
             this.arrow.setLength(this.currentWorld.clone().sub(this.worldHit).length());
         }
     }
-    end(evt) {
-        //this.physicsObject.endGrab();
-        this.physicsObject = null;
-
-        this.active = false;
-        this.controls.enabled = true;
-        //this.controls.onPointerUp(evt);
-        this.arrow.visible = false;
+    end() {
         this.mouseDown = false;
+        if (!this.active) { return; }
+        this.physicsObject = null;
+        this.active = false;
+        this.controls.enabled = this._controlsWere;
+        this.arrow.visible = false;
     }
     onPointer(evt) {
         if (evt.type == "pointerdown") {
-            this.start(evt.clientX, evt.clientY);
             this.mouseDown = true;
+            if (evt.target === this.renderer.domElement) { this.start(evt.clientX, evt.clientY); }     // not clicks on the HUD
         } else if (evt.type == "pointermove" && this.mouseDown) {
             if (this.active) { this.move(evt.clientX, evt.clientY); }
-        } else if (evt.type == "pointerup" /*|| evt.type == "pointerout"*/) {
-            this.end(evt);
-        }
-        if (evt.type == "dblclick") {
-            this.start(evt.clientX, evt.clientY);
-            this.doubleClick = true;
-            if (this.physicsObject) {
-                if (this.physicsObject == this.previouslySelected) {
-                    this.physicsObject.material.emissive.setHex(0x000000);
-                    this.previouslySelected = null;
-                } else {
-                    if (this.previouslySelected) {
-                        this.previouslySelected.material.emissive.setHex(0x000000);
-                    }
-                    this.physicsObject.material.emissive.setHex(this.highlightColor);
-                    this.previouslySelected = this.physicsObject;
-                }
-            } else {
-                if (this.previouslySelected) {
-                    this.previouslySelected.material.emissive.setHex(0x000000);
-                    this.previouslySelected = null;
-                }
-            }
+        } else if (evt.type == "pointerup") {
+            this.end();
         }
     }
 }

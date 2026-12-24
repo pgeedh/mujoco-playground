@@ -1,195 +1,75 @@
-# MuJoCo Playground: can you operate robots?
+# MuJoCo Playground: can you operate a robot?
 
-**3 missions. 3 robots. Real physics in your browser.** A humanoid hunts a nuclear leak, two arms contain a
-virus, a rover looks for life on Mars. Every run is scored and seeded, so it doubles as a small
-locomotion / manipulation / navigation benchmark.
+**One story, three robots, real physics in your browser.** A rover finds something on Mars. Two arms have to contain it. A humanoid
+has to deal with what that broke. Every run is scored and seeded, so it is also a small navigation, manipulation and locomotion benchmark.
 
-**[▶ Play it](https://mujoco-playground-alpha.vercel.app)** · [Deploy your own on Vercel](#deploy-on-vercel) · [Embed it](#embed-it-on-a-website) · [Code tour](#code-tour)
+**[▶ Play it](https://mujoco-playground-alpha.vercel.app)** · [Run it locally](#run-it-locally) · [Deploy it](#deploy-on-vercel) · [Code tour](#code-tour)
 
-![The three missions: nuclear plant leak with a Unitree G1, biohazard lab with two Franka arms, Husky on Mars](docs/renders/hero.jpg)
+![The three chapters](docs/hero.webp)
 
-Everything runs client-side: [MuJoCo](https://mujoco.org) compiled to WebAssembly (`@mujoco/mujoco`) for physics,
-[three.js](https://threejs.org) for rendering, [onnxruntime-web](https://onnxruntime.ai) for the G1's learned walking
-policy. There is no server, so any static host works.
+[MuJoCo](https://mujoco.org) runs as WebAssembly for the physics and [three.js](https://threejs.org) draws it. There is no server.
 
-| | Robot | Mission | Controls |
+| Chapter | Robot | Mission | Controls |
 |---|---|---|---|
-| 1 | **Unitree G1** humanoid | Reactor 3 is leaking: find the radioactive leaks, flag them, report back | `W A S D` walk, `F` flag, `G` undo, `Enter` report, `Space` jump |
-| 2 | **Two Franka Panda arms** | Containment breach: relay 4 virus sample tubes into a biohazard case and seal it | `Tab` switch arm, `W A S D R F` move, `Q E` wrist, `Space` gripper |
-| 3 | **Clearpath Husky** on Mars | Life on Mars? Collect the sample and bring it home using only the rover's own SLAM map | `W S` drive, `A D` steer, hold `E` collect, `M` map |
+| 1. Search Mars for life | **Clearpath Husky** | Survey, drill a sample, get home before the battery dies | `W S` drive, `A D` steer, `Space` brake, hold `E` drill, `M` map |
+| 2. Contain the virus | **Two Franka Panda arms** | Relay four fragile tubes into a case and seal it in four minutes | `Tab` switch arm, `W A S D R F` move, `Q E` wrist, `Space` gripper |
+| 3. Find the reactor leak | **Unitree G1** humanoid | Find and flag three radioactive leaks, then report | `W A S D` walk, `Q E` sidestep, `Shift` fast, `F` flag, `G` undo, `Enter` report |
 
-`Esc` returns to the mission select, `B` replays the story briefing, `?seed=N` in the URL (or **New seed**) changes the scenario.
-
----
-
-## The three games at a glance
-
-These GIFs are recorded from the live game with the real HUD, driven by a script that plays the way you would (nothing is edited or
-mocked up). The label in the corner says whether it is real time or sped up.
-
-### 1. Nuclear plant leak (Unitree G1)
-
-![G1 walking through the plant toward a leak while the dose rate climbs, then planting a flag](docs/gifs/g1_nuclear_plant.gif)
-
-**What it does.** You steer a Unitree G1 humanoid through a nuclear power plant where primary coolant is leaking. Six pipe couplings steam, but
-only three are radioactive, and they all look the same. **What you are watching:** the G1 is walking with a real learned policy toward a
-leak. The gauge at the bottom left shows the dose rate climbing from 0.4 to about 250 Gy/h as it closes in, the plan map at the bottom right
-paints its path by dose (green to red), and at the end it plants a yellow flag with `F`. **Your job:** flag all three leaks, walk back to
-the green terminal pad and press `Enter` to report, before the radiation uses up the robot's 40 Gy budget.
-
-### 2. Containment breach (two Franka arms)
-
-![Two Franka arms relaying sample tubes through the airlock into the red biohazard case under a purge countdown](docs/gifs/franka_biolab.gif)
-
-**What it does.** A virus sample has leaked in a biosafety lab and the building purge is counting down. You operate two Franka Panda arms with
-real contact friction. **What you are watching:** the left arm picks a sample tube from the rack (the only place it can reach), sets it
-down on the airlock tray in the middle, and the right arm picks it up and carries it into the red biohazard case (the only place it can
-reach). The red beacon pulses and the clock at the top counts down to the purge. **Your job:** move all four tubes into the case without
-spilling any, then press the red SEAL button. You switch arms with `Tab`.
-
-### 3. Life on Mars? (Clearpath Husky with SLAM)
-
-![Husky driving across the Martian surface, with the SLAM map filling in at the bottom right](docs/gifs/husky_mars.gif)
-
-**What it does.** A Clearpath Husky rover drives across a Mars landscape built from a real NASA surface photo, with Mars gravity, craters,
-boulders, dust, a battery and wheel slip. **What you are watching (20x speed):** the rover leaves the lander and heads for the survey
-beacon and the sample site. At the top the HUD compares two position errors: the rover's own **SLAM** estimate (under 1 to 4 m) and plain
-wheel odometry (tens of metres, because wheels slip in the dust). The map at the bottom right fills in as the lidar sees boulders, with the
-green SLAM path next to the red odometry path. **Your job:** reach the survey beacon, collect the sample (hold `E` for 3 s) and bring it back
-to the lander before the battery runs out, navigating by the rover's own map.
+Every chapter is open from the start. The first run of each one has a short hands-on tutorial with the clock stopped. `Esc` home, `B` story,
+`H` tutorial, `C` camera. URL options: `?seed=N`, `?quality=high|medium|low`, `?skipstory=1`, `?embed=1`, `?debug`.
 
 ---
 
-## The missions
+## What is simulated
 
-Each mission opens with a short, skippable **storyboard** ([see below](#storyboard-intros)): the story, a camera fly-through of
-the scene, what to do and how it is scored.
+### 1. Husky on Mars
 
-### 1. Reactor 3 leak: Unitree G1, nuclear plant
+![Husky on Mars](docs/mars.webp)
 
-![G1 surveying the plant: steam plumes, dosimeter readout, survey map and flags](docs/renders/g1_survey.jpg)
+- **Soil.** Bekker pressure and sinkage with Janosi-Hanamoto shear for each wheel, slip-sinkage and ruts, over dune sand, crust and bedrock.
+  Measured slip on flat / 10° / 18°: dune 4 / 10 / 97 % (stuck), crust 1 / 6 / 10 %, bedrock 0 / 5 / 9 %. Soil strength is from Viking Lander
+  data; the stiffness values are representative, not measured.
+- **World.** Mars gravity, one float32 heightfield shared by collision, rendering and the game, 84 convex basalt boulders (26 loose), gusts,
+  dust devils, solar charging, heater load and motor current limits.
+- **SLAM.** The rover navigates by its own map: simulated lidar, visual odometry and gyro, matched against an occupancy grid. RMS error was 0.3 to
+  1.3 m in tests while wheel odometry drifted 7 to 32 m. It has no loop closure.
+- **Score.** 30 per phase, up to 10 for speed, minus 2 per boulder hit and 5 per rollover.
 
-*Halcyon Nuclear Plant, Unit 3. Primary coolant is venting somewhere in the reactor hall, the crew is evacuated, and the only thing
-that can go in is a robot with a dosimeter on its chest.*
+### 2. Biohazard lab, two Franka arms
 
-- **Objective.** Six pipe couplings steam; three of them (picked by the seed) are radioactive. Walk the hall, find the three
-  leaks, plant a flag next to each (`F`), then return to the green pad at the control terminal and press `Enter` to file the report.
-- **Physics.** The G1 walks with a real pretrained policy from
-  [unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym) (an LSTM exported to ONNX, `scripts/g1/export_policy.py`)
-  running at 50 Hz in the browser. If it falls it is stood back up where it fell; each fall costs points.
-- **Radiation model** (`web/src/robots/g1/radiation.js`). Dose rate = background + `A / (r² + ε)` per leak, multiplied by 0.12 for every
-  concrete shield wall and 0.05 for the reactor's bio-shield that lies between you and the leak. You read it on a gauge and see it painted along your path on the plan map. Steam is vented at *all* six
-  couplings, so steam alone gives nothing away.
-- **Dose budget.** The robot's electronics tolerate 40 Gy. Leak strengths are tuned so that a careful route absorbs roughly 5 to 12 Gy and a
-  sloppy one (2.5 times as long in the hall) 14 to 30 Gy, so the mission is achievable. Standing next to a leak still burns through the
-  budget in under a minute ("electronics fried by radiation"), so triangulate from a few metres instead. Flags must land within 3.5 m of a leak.
-- **World.** A procedurally built plant (`scripts/g1/build_plant.py`): reactor vessel, steam generators, pressurizer, turbine, coolant
-  pumps, primary and secondary piping, shield walls and a control terminal. Only the floor and the outer walls collide, because the
-  walking policy was trained on flat ground and trips on obstacles.
+![The biohazard lab](docs/lab.webp)
 
-| The robot up close | Radiation survey (enlarged plan map) |
+- **Grasping.** Elliptic friction cones and real contact, about 15 N per finger. Arms use gravity compensation, published Panda joint friction and
+  datasheet velocity limits, driven by damped-least-squares inverse kinematics.
+- **Tubes.** The liquid is a sloshing mass, and the drawn surface follows it. Tubes burst when they land above 3 m/s or are rammed.
+- **Case.** The red button drives a hinged lid that latches. It refuses with fewer than four tubes and reopens if something blocks it.
+- **Score.** 17 per tube, 22 for sealing, up to 10 for speed, minus 10 per spill.
+
+### 3. Nuclear plant, Unitree G1
+
+![The reactor hall](docs/plant.webp)
+
+- **Walking.** The pretrained [unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym) policy, run in plain JavaScript in step with the
+  physics, with a command, balance and arm-swing layer around it. Compared with driving the policy directly:
+
+  | | Before | Now |
+  |---|---|---|
+  | Velocity error, straight / turning | 0.22 / 0.31 | 0.07 / 0.11 |
+  | Heading drift over 5 s | 11.6° | 0.8° |
+  | Standing drift per minute | 1.97 m | 0.003 m |
+  | Falls over 16 scripted missions | 11 | 7 |
+
+- **Plant.** Equipment is solid, cones and drums move, steam jets push the robot and puddles are slippery.
+- **Radiation.** Inverse square with air and concrete attenuation along the path, buildup, and counting noise on the gauge (not on the dose).
+- **Score.** 22 per leak, 9 for the report, up to 10 for speed and 15 for dose left, minus 3 per fall.
+
+### Scripted runs
+
+| Mission | Result |
 |---|---|
-| ![G1 close-up](docs/renders/g1_robot_closeup.jpg) | ![Plant map with survey trail, flags and shields](docs/renders/g1_plant_map.jpg) |
-
-**Score (max 100).** 22 per leak found + 9 for filing the report + (if all three found) up to 10 for speed and 15 for dose left, minus 3 per fall.
-
-### 2. Containment breach: two Franka arms, BSL-4 biohazard lab
-
-![Two Franka arms relaying sample tubes through the airlock tray into the biohazard case](docs/renders/franka_action.jpg)
-
-*A sample of the engineered NX-7 virus has leaked. Staff are out, and the building purge starts in four minutes. Anything left on the
-bench goes to the incinerator, including the only samples that could lead to a vaccine.*
-
-- **Objective.** Four tubes sit in a rack on the far left, where **only the left arm** can reach. The biohazard case is on the far
-  right, where **only the right arm** can reach. They meet at the **airlock** tray in the middle: the left arm sets a tube down, the
-  right arm picks it up and drops it into the case. Drop all four, then press the red **SEAL** button with a closed gripper.
-- **Physics.** Two [Franka Panda](https://github.com/google-deepmind/mujoco_menagerie) arms driven by damped-least-squares inverse
-  kinematics on MuJoCo site Jacobians (`web/src/robots/franka/controller.js`). You move a Cartesian target for the active arm with the
-  keyboard; the hand grasps with real contact friction (condim-6 contacts, ~15 N per finger). Held tubes are carried at a capped speed so
-  they do not slip out. A tube that leaves the bench is a spill (-10).
-- **Why handing over through a tray?** A mid-air handover of a thin tube twists it out of an off-centre grasp. Real BSL labs use pass-through
-  airlocks for exactly this reason.
-- **Verified.** A scripted operator that looks at the tube positions and uses whichever arm can reach each one secured all 4 tubes and sealed
-  the case with zero spills (score 94, 153 s) in the same physics you play with. Grasps are not guaranteed: if a tube slips, pick it up again.
-- **Alarm.** A red beacon pulses, the floor is hazard-taped, a biohazard sign hangs on the wall, and the clock counts **down** ("PURGE IN 03:12").
-
-| Close-up of the relay | Lab overview |
-|---|---|
-| ![Right arm picking a tube from the airlock](docs/renders/franka_closeup.jpg) | ![Overview of the lab](docs/renders/franka_overview.jpg) |
-
-**Score (max 100).** 17 per tube secured + 22 for sealing + up to 10 for speed, minus 10 per spill. Success = 4 tubes in the case and sealed.
-
-### 3. Life on Mars?: Clearpath Husky with SLAM
-
-![Husky on the Martian surface at the sample site, with the SLAM map in the corner](docs/renders/husky_chase.jpg)
-
-*Sol 1,247, Jezero Crater. An orbiter found a methane plume and a patch of layered, spotted rock that looks like a fossil microbial mat.
-If it is what it looks like, it is the first evidence of life beyond Earth. Lander AURORA-1 set down 40 m away; its only mobile asset is Husky-1.*
-
-- **Objective.** Reach the blue survey beacon, drive to the green sample site, hold `E` for 3 s to drill and cache the core, then return to the
-  yellow beacon at the lander before the battery runs out.
-- **Real Mars ground.** The terrain is textured with a real NASA photograph of Martian gravel (Curiosity's Mars Descent Imager, PIA16018,
-  flat-fielded and tiled, `scripts/husky/make_mars_texture.py`) over a procedural heightfield with craters, rims, dunes and fine-scale
-  roughness, plus 70 boulders. Gravity is Mars gravity (3.71 m/s²).
-- **Real Husky.** Clearpath's Husky meshes, mass (46 kg) and geometry (skid-steer, 0.55 m track, 0.165 m wheels), speed-limited to about 1 m/s with
-  realistic acceleration. Battery (a mission pack with idle and motor power), wheel slip, tilt and rollovers are simulated and shown on the HUD.
-  Dust is kicked up by the wheels.
-- **SLAM** (`web/src/robots/husky/slam.js`). No GPS on Mars, so the rover builds its own map:
-
-  | Piece | What it does |
-  |---|---|
-  | Lidar | 270°, 270 beams, 20 m, front-mounted; ray-marches the real terrain and boulders with range noise and dropouts |
-  | Wheel odometry | The naive baseline: integrates wheel speeds. Dust slip makes it drift by tens of metres |
-  | Visual odometry + gyro | What the SLAM prediction actually uses (speed over ground from a downward camera, yaw rate from a gyro with bias) |
-  | Scan matching | Correlative matcher (Hector-SLAM style) against the occupancy map built so far, corrects the prediction every 0.125 s |
-  | Occupancy grid | 0.15 m log-odds grid drawn on top of the orbital image on the in-game map |
-
-  The HUD shows both errors live. In a scripted run, SLAM kept the position error to about 1 to 3 m RMS while wheel odometry drifted to more than
-  38 m. It is a 2D scan matcher without loop closure, so it can still get lost where there are few boulders to see.
-- **Map.** An orbital image (relief only), your SLAM map in cyan, SLAM path (green) versus odometry (red), beacons and your estimated position.
-  `M` enlarges it and `T` reveals the true path.
-
-| SLAM map | Wide view |
-|---|---|
-| ![Enlarged SLAM map: orbital image, lidar occupancy map, SLAM path versus odometry](docs/renders/husky_slam_map.jpg) | ![Husky crossing a crater field](docs/renders/husky_wide.jpg) |
-
-**Score (max 100).** 30 per mission phase (survey, sample, home) + up to 10 for speed, minus 2 per boulder hit and 5 per rollover. A flat battery ends the run.
-
----
-
-## Storyboard intros
-
-When a mission loads you get a short storyboard: a camera fly-through of the real scene, a typed narration card, an alarm glow where the
-story calls for one, and the controls. `Space` / `Enter` moves on, `Esc` skips, `B` replays it mid-mission. It plays once per mission per
-session; add `?skipstory=1` to the URL to skip it. Stories are plain data (`web/src/robots/*/story.js`):
-
-```js
-{ kicker: "Sol 1,247 · Jezero Crater, Mars", title: "The signal", stamp: "BIOSIGNATURE?",
-  text: "An orbiter has found a methane plume...",
-  cam: { pos: m2t(x, y, z), target: m2t(x, y, z) } }   // m2t converts MuJoCo (z up) to three.js (y up)
-```
-
-| G1 | Franka | Husky |
-|---|---|---|
-| ![G1 story](docs/renders/story_g1.jpg) | ![Franka story](docs/renders/story_franka.jpg) | ![Husky story](docs/renders/story_husky.jpg) |
-
----
-
-## Benchmark
-
-Every environment implements one small interface (`web/src/core/bench.js`): a seeded `reset`, a clock that starts at your first input,
-`isSuccess`, a 0 to 100 `score` and `getMetrics`. The panel at the top has **Retry**, **New seed** and **Export JSON**.
-
-| Env | Seed controls | Success | Notable metrics |
-|---|---|---|---|
-| G1 plant | which 3 of 6 couplings leak, leak strengths | all 3 leaks flagged and reported | leaks found, dose (Gy), peak rate, falls |
-| Franka lab | which tube sits in which slot, small offsets | 4 tubes in the case and sealed | tubes secured, spills, sealed |
-| Husky Mars | which of 4 sample sites, start heading | sample collected and returned to the lander | phase, battery, boulder hits, rollovers, SLAM and odometry RMS error |
-
-```json
-{ "benchmark": "mujoco-playground", "version": 1, "env": "rover", "seed": 3, "success": true, "time_s": 92.4,
-  "score": 98, "metrics": { "mission phase": "3/3", "battery": "46%", "SLAM error (m)": "1.21", "odometry error (m)": "38.50" } }
-```
+| Mars, 6 seeds | all completed, 97 to 98 (one 86 with five boulder hits) |
+| Lab, seeds 0 to 3 | all completed, 96, no spills |
+| Plant, 16 seeds | all completed, 93.7 on average |
 
 ---
 
@@ -198,50 +78,19 @@ Every environment implements one small interface (`web/src/core/bench.js`): a se
 ```bash
 git clone https://github.com/pgeedh/mujoco-playground && cd mujoco-playground/web
 npm install
-npm run build                       # copies the runtime into web/dist (what Vercel serves)
-cd dist && python3 -m http.server 8080
-# open http://localhost:8080
+npm run dev        # http://localhost:8080, no build step
+npm run check      # lint, spelling and production build into web/dist
 ```
-
-For development you can also serve `web/` directly (it loads dependencies from `node_modules`):
-`cd web && npm install && python3 -m http.server 8080`. Add `?debug` to show the lil-gui debug panel.
-
-Python side (optional): `pip install -r requirements.txt`. `scripts/g1/test_world.py` checks the G1 model balances in plain MuJoCo.
 
 ## Deploy on Vercel
 
-The app is a static site. A root `vercel.json` tells Vercel how to build it:
+Import the repository and deploy. `vercel.json` has the build settings (framework "Other", output `web/dist`) and cache rules. For page views,
+switch on **Analytics** for the project in the Vercel dashboard.
 
-```json
-{ "framework": null, "installCommand": "cd web && npm install", "buildCommand": "cd web && npm run build", "outputDirectory": "web/dist" }
-```
+The build bundles the code, packs each scene into one compressed file and gives everything in `build/` a content hash so browsers can keep it.
+The home page script is about 30 KB; a mission downloads 2 to 14 MB when it is picked.
 
-1. Push this repo to your GitHub (fork it).
-2. In Vercel: **Add New → Project → Import** your fork.
-3. **Framework Preset: Other.** (Important: the repo has a `requirements.txt`, so Vercel may guess *Python* and fail with
-   `No python entrypoint found`. `"framework": null` in `vercel.json` already forces this, but set it in the UI too if you see that error.)
-4. Leave **Root Directory** as `./` and leave the build/output overrides **off**; `vercel.json` supplies them. (If you set Root Directory to
-   `web`, `web/vercel.json` is used instead and works the same way.)
-5. **Deploy.** The build log should end with `built dist/`.
-6. Production deploys come from your **Production Branch** (Settings → Git). Other branches get preview URLs.
-
-CLI alternative: `npm i -g vercel && vercel` (preview) and `vercel --prod`.
-
-Notes: the deployed folder is about 140 MB (robot meshes and the WebAssembly runtime). It is fine on Vercel's free plan; scenes download
-lazily, only when a mission is picked. If you ever need it lighter, delete a mission from `web/src/core/envs.js` and its folder in
-`web/assets/scenes`. The site sets no framing restrictions, so it can be iframed.
-
-## Embed it on a website
-
-`?embed=1` loads nothing until a visitor picks a mission, fits small frames, and stops game keys scrolling the host page:
-
-```html
-<iframe src="https://YOUR-APP.vercel.app/?embed=1" width="100%" height="560"
-        style="border:0;border-radius:12px" allow="fullscreen" loading="lazy" title="MuJoCo Playground"></iframe>
-```
-
-In Framer: **Insert → Embed**, paste the snippet (or use the URL option), and make the block at least 520 px tall. The visitor clicks a
-mission card once to give the frame keyboard focus.
+To embed it: `<iframe src="https://YOUR-APP.vercel.app/?embed=1" width="100%" height="560" style="border:0" allow="fullscreen"></iframe>`
 
 ## Use World Labs worlds as backdrops
 
@@ -259,68 +108,49 @@ Physics still comes from the MuJoCo scene, so add collision geometry for anythin
 
 ## Code tour
 
-The code is split by robot. `core/` is shared; each robot has its own folder with its controller, mission logic and story.
-
 ```
 web/
-├─ index.html                      HUD containers, import map
-├─ vercel.json / scripts/build.mjs  static build for Vercel (copies runtime deps into dist/)
-├─ assets/
-│  ├─ policy/g1_walk_policy.onnx    the G1's pretrained walking policy
-│  ├─ scenes/g1_plant/              G1 + the nuclear plant         (plant.xml, plant_mission.json, G1 meshes)
-│  ├─ scenes/franka_lab/            two Pandas + the biohazard lab (biolab.xml, Panda meshes)
-│  └─ scenes/rover_mars/            Husky + Mars                   (mars.xml, heightmap, NASA ground texture)
+├─ index.html, vercel.json, scripts/build.mjs
+├─ assets/        home/ story/ (films)  textures/  policy/  scenes/ (MuJoCo models)
 └─ src/
-   ├─ main.js                       renderer, scene switching, cameras, render/physics loop
-   ├─ mujocoUtils.js                MuJoCo → three.js scene conversion (vendored, trimmed from zalo/mujoco_wasm)
-   ├─ core/
-   │  ├─ envs.js                    registry: one entry per mission (scene, camera, help, story key, time limit)
-   │  ├─ bench.js                   seeded reset, clock, scoring panel, JSON export
-   │  ├─ briefing.js, stories.js    storyboard engine and story lookup
-   │  ├─ menu.js                    mission select
-   │  ├─ sceneLoader.js             downloads a scene's files into MuJoCo's virtual filesystem
-   │  └─ worlds.js                  optional World Labs / glTF backdrops
-   └─ robots/
-      ├─ g1/       controller.js (walking policy, jump, falls) · nuclear.js (mission) · radiation.js · plantMap.js · story.js
-      ├─ franka/   controller.js (IK teleop of two arms + the biohazard mission) · story.js
-      └─ husky/    controller.js (driving, battery, mission) · slam.js (lidar, odometry, scan matching) · minimap.js · story.js
+   ├─ main.js               picks the phone preview or the game
+   ├─ play.js               home page, loading and the story flow (small, loads first)
+   ├─ game.js               renderer, cameras, physics loop
+   ├─ mujocoUtils.js        MuJoCo to three.js conversion
+   ├─ core/                 envs.js (mission registry), bench.js (clock, score, export), briefing.js, sceneLoader.js
+   │  ├─ home/              loader, how-to texts, tutorial, films, chapters, end card, analytics
+   │  └─ render/            HDR pipeline, materials, particles, normals, base class for a mission's look
+   └─ robots/{g1,franka,husky}/   controller.js, visuals.js, story.js and the mission's own physics
 scripts/
-├─ make_manifests.py               lists each scene's files for the browser
-├─ g1/       build_plant.py (the plant world) · export_policy.py (TorchScript → ONNX) · test_world.py
-├─ franka/   build_biolab.py (the lab, from the Menagerie Panda)
-└─ husky/    build_mars.py (terrain, boulders, Husky) · make_mars_texture.py (NASA photo → tiling texture)
+├─ dev/           serve.py, play.mjs (drive the game headless), flow.mjs (visitor test), film.mjs + encode_films.py
+└─ g1/ franka/ husky/       scene builders, headless mission tests, controller benchmark
 ```
 
-Every robot controller exposes the same hooks to `main.js`: `bindModel`, `load`, `reset(data, seed)`, `beforeStep(data, dt)`, `update(data)`
-and the benchmark methods (`hasInput`, `isSuccess`, `getMetrics`, `score`, optionally `isFailed`/`isFinished`).
+A controller implements `bindModel`, `load`, `reset(data, seed)`, `beforeStep(data, dt)`, `update(data)` and the benchmark methods (`hasInput`,
+`isSuccess`, `getMetrics`, `score`, optionally `isFailed` / `isFinished`). To add a mission, build a scene XML, run
+`python scripts/make_manifests.py`, add a folder in `robots/` and an entry in `core/envs.js`, `core/home/howto.js` and `core/home/chapters.js`.
 
-### Add your own mission
-
-1. Build a scene XML (a script like `scripts/franka/build_biolab.py` is a good template) and run `python scripts/make_manifests.py`.
-2. Write a controller in `web/src/robots/<name>/` implementing the hooks above.
-3. Add an entry to `web/src/core/envs.js` (scene, camera, help text, time limit, `story` key) and a story in `web/src/core/stories.js`.
-
-### Regenerating the assets
+Headless tests, faster than real time:
 
 ```bash
-python scripts/g1/build_plant.py && python scripts/franka/build_biolab.py && python scripts/husky/build_mars.py
-python scripts/husky/make_mars_texture.py   # needs scripts/husky/data/PIA16018.jpg
-python scripts/make_manifests.py
+node scripts/g1/sim.mjs mission 0
+node scripts/husky/test_mission.mjs mission 0
 ```
 
 ## Honest notes
 
-- The G1 walks with a real policy, but jumps are scripted (no public jump policy exists) and the arms are held in a fixed pose. The policy was
-  trained on flat ground, so the plant's equipment is visual only.
-- Franka grasping uses real friction but is not guaranteed; the airlock relay is deliberately forgiving, and a missed grasp can be retried.
-- The Husky's lidar, camera odometry and gyro are *simulated sensors* over the true physics state. The SLAM is a 2D scan matcher with no loop closure.
-- The leak activities, dose limits and the biohazard story are fiction for the game; the Mars ground photograph and the robot models are real.
+- The walking policy is an existing one, not trained here. Jumps are scripted, and after a fall a limited outside force helps the robot up.
+- Sloshing liquid is a moving mass, not a fluid solver. Visible steam and dust are effects; the forces on the robots are computed separately.
+- Lidar, visual odometry and gyro are simulated sensors on top of the true physics state.
+- Phones only show a preview page. Tablets get on-screen buttons; laptops and desktops use the keyboard. Gamepad support for the G1 exists but has not been tested on hardware.
+- The story, leak strengths and dose limits are fiction. The robot models and the Mars ground photograph are real.
 
 ## Credits and licenses
 
+- **Textures, models and HDRI**: [Poly Haven](https://polyhaven.com) (CC0), listed per mission in `web/assets/textures/*/CREDITS.md`.
 - **Ground photo**: NASA/JPL-Caltech/MSSS, *Gravel-Covered Martian Surface* (PIA16018), Mars Descent Imager on Curiosity. NASA media are free to use with credit.
 - **Unitree G1** and **Franka Panda** MJCF and meshes: [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (BSD-3 and Apache-2.0, see `LICENSE` files in `web/assets/scenes`).
 - **Clearpath Husky** meshes: [husky/husky](https://github.com/husky/husky) (BSD-3, `web/assets/scenes/rover_mars/LICENSE_husky`).
 - **Walking policy**: [unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym) (BSD-3).
 - **Task design** for stacking-style checks follows [robosuite](https://github.com/ARISE-Initiative/robosuite); scene conversion is trimmed from [zalo/mujoco_wasm](https://github.com/zalo/mujoco_wasm).
-- [MuJoCo](https://mujoco.org), [three.js](https://threejs.org), [onnxruntime-web](https://onnxruntime.ai).
+- [MuJoCo](https://mujoco.org), [three.js](https://threejs.org), [onnxruntime-web](https://onnxruntime.ai) (used only to check the walking policy).

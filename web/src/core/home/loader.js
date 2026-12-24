@@ -1,5 +1,6 @@
 // The loading screen: what to do, which keys to use, and how far the download is.
 import { HOWTO, KBD, caps } from "./howto.js";
+import { isTablet } from "./device.js";
 
 const CSS = `${KBD}
 #loader{position:fixed;inset:0;z-index:2500;background:#121517;color:#f5f3ef;font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
@@ -47,7 +48,7 @@ export class Loader {
     this.q(".pic").style.backgroundImage = `url(./assets/home/${env.id}.webp)`;
     this.q("h2").textContent = env.title;
     this.q("ol").innerHTML = h.goal.map((g) => `<li>${g}</li>`).join("");
-    this.q(".keys").innerHTML = h.keys.map(([k, t]) => `<div><span>${caps(k)}</span>${t}</div>`).join("");
+    this.q(".keys").innerHTML = isTablet ? "The robot is driven with labelled buttons on the screen." : h.keys.map(([k, t]) => `<div><span>${caps(k)}</span>${t}</div>`).join("");
     this._button("Loading", false); this.progress(0, "Connecting");
   }
   progress(f, label) { this.q(".track i").style.transform = `scaleX(${f})`; this.q(".pct").textContent = `${Math.round(f * 100)}%`; if (label) this.q(".lbl").textContent = label; }

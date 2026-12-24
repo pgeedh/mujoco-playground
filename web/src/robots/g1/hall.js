@@ -163,7 +163,7 @@ export class HallBuilder {
       for (const z of [1.35, 2.35, 3.35, 4.35, 5.05]) this.ring("stainless", [x, y, z], [0, 0, 1], 1.022, 0.02, 72); for (const z of [5.8, 6.7, 7.65]) this.ring("stainless", [x, y, z], [0, 0, 1], 1.252, 0.022, 72); this.ring("structural", [x, y, 1.02], [0, 0, 1], 1.04, 0.06, 64);
       for (let k = 0; k < 12; k++) { const a = k * 0.5236 + 0.2; this.beam("stainless", [x + 1.022 * Math.cos(a), y + 1.022 * Math.sin(a), 1.3], [x + 1.022 * Math.cos(a), y + 1.022 * Math.sin(a), 5.1], 0.03, 0.02); }
       this.wrap(i ? "sgb" : "sga", x, y, 1.02, 3.8, -s * 1.9, 1.0, 0.5); this.wrap("hot", x, y, 1.02, 1.95, -s * 1.5, 0.6, 0.3); this.wrap(i ? "sgb" : "sga", x, y, 1.25, 7.18, Math.PI, 1.3, 0.65); this.ladder(x - 1.12, y, 0.3, 7.7, -1, 0);
-      this.flange([x - 0.72, y - s * 0.78, 1.7], [-0.68, -s * 0.73, 0], 0.2); this.gauge([x - 0.55, y - s * 0.95, 1.5], [-0.5, -s * 0.866, 0]);
+      this.flange([x - 0.72, y - s * 0.78, 1.7], [-0.68, -s * 0.73, 0], 0.2, "structural");this.gauge([x - 0.55, y - s * 0.95, 1.5], [-0.5, -s * 0.866, 0]);
       // hot leg, crossover to the pump, cold leg
       const q = cfg.pumps[i]; this.pipe("clad", [[R - 1.9, s * 1.0, 2.85], [8.35, s * 3.6, 2.85], [7.55, s * 5.1, 2.85]], 0.34, { band: 0.9, bandMat: "red" }); this.pipe("clad", [[7.75, s * 5.2, 1.95], [8.45, s * 4.2, 1.95], [q[0], q[1], 1.95]], 0.28, { band: 0.7, bandMat: "blue" }); this.pipe("clad", [[q[0], q[1], 1.95], [R - 1.6, s * 1.5, 1.95]], 0.28, { band: 0.6, bandMat: "blue" });
       // main steam line and feedwater
