@@ -11,6 +11,7 @@ import { Storyboard } from './core/briefing.js';
 import { storyFor } from './core/stories.js';
 import { loadWorld } from './core/worlds.js';
 import { initMenu } from './core/menu.js';
+import { RenderPipeline } from './core/render/pipeline.js';
 import   load_mujoco        from '../node_modules/@mujoco/mujoco/mujoco.js';
 
 // Load the MuJoCo Module
@@ -46,6 +47,7 @@ export class MuJoCoDemo {
     this.params = { scene: initialScene, paused: false, help: false, ctrlnoiserate: 0.0, ctrlnoisestd: 0.0, keyframeNumber: 0 };
     this.mujoco_time = 0.0;
     this.bodies  = {}, this.lights = {};
+    this.visuals = null; this.materialOverrides = {};
     this.tmpVec  = new THREE.Vector3();
     this.tmpQuat = new THREE.Quaternion();
     this.updateGUICallbacks = [];
@@ -56,7 +58,7 @@ export class MuJoCoDemo {
     this.scene = new THREE.Scene();
     this.scene.name = 'scene';
 
-    this.camera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.001, 100 );
+    this.camera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.03, 600 );
     this.camera.name = 'PerspectiveCamera';
     this.camera.position.set(-2.2, 1.5, 1.8); // behind the robot so the course ahead is in view
     this.scene.add(this.camera);
@@ -68,38 +70,8 @@ export class MuJoCoDemo {
     this.scene.background = new THREE.Color(0.15, 0.25, 0.35);
     this.scene.fog = new THREE.Fog(this.scene.background, 15, 25.5 );
 
-    this.ambientLight = new THREE.AmbientLight( 0xffffff, 0.1 * 3.14 );
-    this.ambientLight.name = 'AmbientLight';
-    this.scene.add( this.ambientLight );
-
-    this.spotlight = new THREE.SpotLight();
-    this.spotlight.angle = 1.11;
-    this.spotlight.distance = 10000;
-    this.spotlight.penumbra = 0.5;
-    this.spotlight.castShadow = true; // default false
-    this.spotlight.intensity = this.spotlight.intensity * 3.14 * 10.0;
-    this.spotlight.shadow.mapSize.width = 1024; // default
-    this.spotlight.shadow.mapSize.height = 1024; // default
-    this.spotlight.shadow.camera.near = 0.1; // default
-    this.spotlight.shadow.camera.far = 100; // default
-    this.spotlight.position.set(0, 3, 3);
-    const targetObject = new THREE.Object3D();
-    this.scene.add(targetObject);
-    this.spotlight.target = targetObject;
-    targetObject.position.set(0, 1, 0);
-    this.scene.add( this.spotlight );
-
-    this.renderer = new THREE.WebGLRenderer( { antialias: true } );
-    this.renderer.setPixelRatio(1.0);////window.devicePixelRatio );
-    this.renderer.setSize( window.innerWidth, window.innerHeight );
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; // default THREE.PCFShadowMap
-    THREE.ColorManagement.enabled = false;
-    this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-    //this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-    //this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    //this.renderer.toneMappingExposure = 2.0;
-    this.renderer.useLegacyLights = true;
+    this.pipeline = new RenderPipeline(this.scene, this.camera);
+    this.renderer = this.pipeline.renderer;
 
     this.renderer.setAnimationLoop( this.render.bind(this) );
 
@@ -170,11 +142,13 @@ export class MuJoCoDemo {
     this.params.paused = true;
     this.bench.hide();
     if (this.controller && this.controller.dispose) this.controller.dispose();
+    if (this.visuals) { this.visuals.dispose(); this.visuals = null; }
     // Nothing may touch the old controller/model while the new one loads.
     this.controller = null;
     this.env = null;
     if (this.mujocoRoot) { this.scene.remove(this.mujocoRoot); this.mujocoRoot = null; }
     await downloadScene(mujoco, env.dir);
+    this.materialOverrides = env.materials || {};
     [this.model, this.data, this.bodies, this.lights] = await loadSceneFromURL(mujoco, env.scene, this);
     // loadSceneFromURL never runs forward kinematics; without this every body
     // reads as [0,0,0] until the first step.
@@ -187,13 +161,10 @@ export class MuJoCoDemo {
     this.controller = controller;
     this.torsoBodyId = id === 'g1' ? mujoco.mj_name2id(this.model, mujoco.mjtObj.mjOBJ_BODY.value, "torso_link") : -1;
 
-    this.scene.background = new THREE.Color(...env.sky);
-    this.scene.fog = env.fog ? new THREE.Fog(new THREE.Color(env.fog[0], env.fog[1], env.fog[2]), env.fog[3], env.fog[4])
-                             : new THREE.Fog(this.scene.background, 15, 25.5);
-    // Per-environment light levels (Mars needs a strong ambient + a low sun for relief).
-    this.ambientLight.intensity = env.ambient ?? 0.1 * 3.14;
-    if (!this.sunLight) { this.sunLight = new THREE.DirectionalLight(0xffe2c4, 1); this.scene.add(this.sunLight); this.scene.add(this.sunLight.target); }
-    this.sunLight.intensity = env.sun ?? 0;
+    // Sky, fog, lights, exposure and set dressing belong to the mission (robots/*/visuals.js).
+    this.pipeline.resetLook();
+    this.visuals = env.visuals(this);
+    await this.visuals.load();
     this.cameraMode = env.camModes === 'chase' ? 'chase' : 'third';
     this.controls.enabled = this.cameraMode !== 'chase';
     this._camIndex = 0;
@@ -220,7 +191,7 @@ export class MuJoCoDemo {
   onWindowResize() {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize( window.innerWidth, window.innerHeight );
+    this.pipeline.setSize( window.innerWidth, window.innerHeight );
   }
 
   render(timeMS) {
@@ -337,30 +308,15 @@ export class MuJoCoDemo {
       this.camera.position.copy(this._chasePos); this.camera.lookAt(this._chaseLook);
     }
 
-    if (this.env && this.env.id === 'rover' && this.controller.chaseTarget) {
-      const t = this.controller.chaseTarget(this.data);
-      this.spotlight.position.set(t.x + 6, t.z + 14, -t.y + 6);
-      this.spotlight.target.position.set(t.x, t.z, -t.y);
-      this.sunLight.position.set(t.x + 30, t.z + 14, -t.y - 10);   // low sun from one side so slopes read
-      this.sunLight.target.position.set(t.x, t.z, -t.y);
-    }
-
-    // Update light transforms.
-    for (let l = 0; l < this.model.nlight; l++) {
-      if (this.lights[l]) {
-        getPosition(this.data.light_xpos, l, this.lights[l].position);
-        getPosition(this.data.light_xdir, l, this.tmpVec);
-        this.lights[l].lookAt(this.tmpVec.add(this.lights[l].position));
-      }
-    }
-
     // Draw Tendons and Flex verts
     drawTendonsAndFlex(this.mujocoRoot, this.model, this.data);
 
     this.bench.tick();
 
     // Render!
-    this.renderer.render( this.scene, this.camera );
+    const dt = Math.min(0.1, (timeMS - (this._lastFrame || timeMS)) / 1000); this._lastFrame = timeMS;
+    if (this.visuals) this.visuals.update(this.data, dt);
+    this.pipeline.render(dt);
   }
 }
 

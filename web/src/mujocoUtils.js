@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { Reflector  } from './utils/Reflector.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeMaterial } from './core/render/materials.js';
 import { MuJoCoDemo } from './main.js';
 
 export async function reloadFunc() {
@@ -334,13 +335,13 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
       } else if (type == mujoco.mjtGeom.mjGEOM_HFIELD.value) {
         // TODO: Implement this.
       } else if (type == mujoco.mjtGeom.mjGEOM_SPHERE.value) {
-        geometry = new THREE.SphereGeometry(size[0]);
+        geometry = new THREE.SphereGeometry(size[0], 40, 24);
       } else if (type == mujoco.mjtGeom.mjGEOM_CAPSULE.value) {
         geometry = new THREE.CapsuleGeometry(size[0], size[1] * 2.0, 20, 20);
       } else if (type == mujoco.mjtGeom.mjGEOM_ELLIPSOID.value) {
-        geometry = new THREE.SphereGeometry(1); // Stretch this below
+        geometry = new THREE.SphereGeometry(1, 40, 24); // Stretch this below
       } else if (type == mujoco.mjtGeom.mjGEOM_CYLINDER.value) {
-        geometry = new THREE.CylinderGeometry(size[0], size[0], size[1] * 2.0);
+        geometry = new THREE.CylinderGeometry(size[0], size[0], size[1] * 2.0, size[0] > 0.8 ? 96 : 40);
       } else if (type == mujoco.mjtGeom.mjGEOM_BOX.value) {
         geometry = new THREE.BoxGeometry(size[0] * 2.0, size[2] * 2.0, size[1] * 2.0);
       } else if (type == mujoco.mjtGeom.mjGEOM_MESH.value) {
@@ -351,7 +352,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
 
           let vertex_buffer = model.mesh_vert.subarray(
              model.mesh_vertadr[meshID] * 3,
-            (model.mesh_vertadr[meshID]  + model.mesh_vertnum[meshID]) * 3);
+            (model.mesh_vertadr[meshID]  + model.mesh_vertnum[meshID]) * 3).slice();   // copy: MuJoCo collides with the original
           for (let v = 0; v < vertex_buffer.length; v+=3){
             //vertex_buffer[v + 0] =  vertex_buffer[v + 0];
             let temp             =  vertex_buffer[v + 1];
@@ -361,7 +362,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
 
           let normal_buffer = model.mesh_normal.subarray(
              model.mesh_normaladr[meshID] * 3,
-            (model.mesh_normaladr[meshID]  + model.mesh_normalnum[meshID]) * 3);
+            (model.mesh_normaladr[meshID]  + model.mesh_normalnum[meshID]) * 3).slice();
           for (let v = 0; v < normal_buffer.length; v+=3){
             //normal_buffer[v + 0] =  normal_buffer[v + 0];
             let temp             =  normal_buffer[v + 1];
@@ -417,7 +418,8 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
           geometry.setAttribute("normal"  , new THREE.BufferAttribute(swizzled_normal_buffer, 3));
           geometry.setAttribute("uv"      , new THREE.BufferAttribute(swizzled_uv_buffer, 2));
           geometry.setIndex    (Array.from(face_to_vertex_buffer));
-          geometry.computeVertexNormals(); // MuJoCo Normals acting strangely... just recompute them
+          if (model.mesh_facenum[meshID] < 60000) geometry = toCreasedNormals(geometry, 0.6);   // smooth curves, crisp machined edges
+          else geometry.computeVertexNormals();
           meshes[meshID] = geometry;
         } else {
           geometry = meshes[meshID];
@@ -465,7 +467,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
             rgbaArray[(p * 4) + 3] = channels > 3 ? texData[offset + ((p * channels) + 3)] : 255;
           }
           texture = new THREE.DataTexture(rgbaArray, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
-          if (texId == 2) {
+          if (false) {
             texture.repeat = new THREE.Vector2(50, 50);
             texture.wrapS = THREE.RepeatWrapping;
             texture.wrapT = THREE.RepeatWrapping;
@@ -480,28 +482,31 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
         }
       }
 
-      // Create a new material for each geom to avoid cross-contamination
-      let currentMaterial = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(color[0], color[1], color[2]),
-        transparent: color[3] < 1.0,
-        opacity: color[3]/255.,
-        specularIntensity: model.geom_matid[g] != -1 ?       model.mat_specular   [model.geom_matid[g]] : undefined,
-        reflectivity     : model.geom_matid[g] != -1 ?       model.mat_reflectance[model.geom_matid[g]] : undefined,
-        roughness        : model.geom_matid[g] != -1 ? 1.0 - model.mat_shininess  [model.geom_matid[g]] : undefined,
-        metalness        : model.geom_matid[g] != -1 ?       0.1 : undefined, //model.mat_metallic   [model.geom_matid[g]]
-        map              : texture
-      });
+      // Fully transparent geoms are collision-only.
+      if (color[3] <= 0.0) { continue; }
+      const cname = (adr) => { let e = adr; while (e < names_array.length && names_array[e] !== 0) e++; return textDecoder.decode(names_array.subarray(adr, e)); };
+      const matId = model.geom_matid[g], matName = matId != -1 ? cname(model.name_matadr[matId]) : "";
+      if (texture) { texture.colorSpace = THREE.SRGBColorSpace; texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter; texture.magFilter = THREE.LinearFilter; texture.anisotropy = 8; }
+      let currentMaterial = makeMaterial(matName, {
+        color, texture,
+        emission : matId != -1 ? model.mat_emission [matId] : 0,
+        shininess: matId != -1 ? model.mat_shininess[matId] : 0.4,
+        metallic : matId != -1 ? model.mat_metallic [matId] : -1,
+        roughness: matId != -1 ? model.mat_roughness[matId] : -1,
+      }, parent.materialOverrides);
 
-      let mesh;// = new THREE.Mesh();
+      let mesh;
       if (type == 0) {
-        mesh = new Reflector( new THREE.PlaneGeometry( 100, 100 ), { clipBias: 0.003, texture: texture } );
+        mesh = new THREE.Mesh( new THREE.PlaneGeometry( (size[0] || 50) * 2, (size[1] || 50) * 2 ), currentMaterial );
         mesh.rotateX( - Math.PI / 2 );
       } else {
         mesh = new THREE.Mesh(geometry, currentMaterial);
       }
+      mesh.name = cname(model.name_geomadr[g]);
+      mesh.userData.material = matName; mesh.userData.geomId = g;
 
-      mesh.castShadow = g == 0 ? false : true;
-      mesh.receiveShadow = type != 7;
+      mesh.castShadow = type != 0 && !currentMaterial.transparent;
+      mesh.receiveShadow = true;
       mesh.bodyID = b;
       bodies[b].add(mesh);
       getPosition  (model.geom_pos, g, mesh.position  );
@@ -525,43 +530,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
     mujocoRoot.spheres.castShadow    = true;
     mujocoRoot.add(mujocoRoot.spheres);
 
-    // Parse lights.
-    for (let l = 0; l < model.nlight; l++) {
-      let light = new THREE.DirectionalLight();
-      if (model.light_type[l] == 0) {
-        light = new THREE.SpotLight();
-        light.angle = 1.51;//model.light_cutoffangle[l];
-      } else if (model.light_type[l] == 1) {
-        light = new THREE.DirectionalLight();
-      } else if (model.light_type[l] == 2) {
-        light = new THREE.PointLight();
-      }else if (model.light_type[l] == 3) {
-        light = new THREE.HemisphereLight();
-      }
-
-      light.angle = 1.11;
-
-      light.decay = model.light_attenuation[l] * 100;
-      light.penumbra = 0.5;
-      light.castShadow = true; // default false
-      light.intensity = light.intensity * 3.14 * 1.0;
-
-      light.shadow.mapSize.width = 1024; // default
-      light.shadow.mapSize.height = 1024; // default
-      light.shadow.camera.near = 0.1; // default
-      light.shadow.camera.far = 10; // default
-      //bodies[model.light_bodyid()].add(light);
-      if (bodies[0]) {
-        bodies[0].add(light);
-      } else {
-        mujocoRoot.add(light);
-      }
-      lights.push(light);
-    }
-    if (model.nlight == 0) {
-      let light = new THREE.DirectionalLight();
-      mujocoRoot.add(light);
-    }
+    // Lights are set up by each mission's visuals.js (physical units), not taken from the MJCF.
 
     for (let b = 0; b < model.nbody; b++) {
       //let parent_body = model.body_parentid()[b];
