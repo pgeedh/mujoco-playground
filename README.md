@@ -137,6 +137,16 @@ node scripts/g1/sim.mjs mission 0
 node scripts/husky/test_mission.mjs mission 0
 ```
 
+## The first version
+
+The original game, with its GIFs, renders and README, is kept in [`docs/v1`](docs/v1/README.md).
+
+| Before | Now |
+|---|---|
+| ![Mars in the first version](docs/v1/renders/husky_wide.jpg) | ![Mars now](docs/mars.webp) |
+| ![The lab in the first version](docs/v1/renders/franka_overview.jpg) | ![The lab now](docs/lab.webp) |
+| ![The plant in the first version](docs/v1/renders/g1_survey.jpg) | ![The plant now](docs/plant.webp) |
+
 ## Honest notes
 
 - The walking policy is an existing one, not trained here. Jumps are scripted, and after a fall a limited outside force helps the robot up.
