@@ -1,35 +1,29 @@
 {
-  "name": "mujoco_wasm",
-  "version": "3.12.0",
-  "description": "Run MuJoCo simulations in browser",
-  "main": "src/main.js",
-  "directories": {
-    "lib": "lib"
-  },
-  "scripts": {
-    "build": "node scripts/build.mjs"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zalo/mujoco_wasm.git"
-  },
-  "keywords": [
-    "mujoco",
-    "wasm"
-  ],
-  "author": "Sergei Surovtsev and Johnathon Selstad",
+  "name": "mujoco-playground",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Three robot missions with real MuJoCo physics in the browser",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/zalo/mujoco_wasm/issues"
+  "scripts": {
+    "dev": "python3 ../scripts/dev/serve.py 8080",
+    "build": "node scripts/build.mjs",
+    "lint": "cd .. && web/node_modules/.bin/eslint -c web/eslint.config.js web/src web/scripts scripts",
+    "spell": "cspell --no-progress --config ../cspell.json \"src/**/*.js\" \"scripts/*.mjs\" \"../scripts/**/*.{mjs,py}\" index.html ../README.md",
+    "check": "npm run lint && npm run spell && npm run build"
   },
-  "homepage": "https://github.com/zalo/mujoco_wasm#readme",
   "dependencies": {
     "@mujoco/mujoco": "^3.12.0",
+    "@vercel/analytics": "^2.0.1",
     "esbuild": "^0.25.12",
-    "onnxruntime-web": "^1.29.0",
     "three": "^0.181.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "cspell": "^10.7.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "onnxruntime-web": "^1.29.0",
     "playwright-core": "^1.63.0"
   }
 }

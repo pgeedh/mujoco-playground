@@ -44,7 +44,7 @@ export function* operator(ctl, data) {
 export function runMission(demo, { seed = 0, onStep = null, stopAt = Infinity } = {}) {
   const { model, data, mujoco, bench } = demo, ctl = demo.controller, dt = model.opt.timestep;
   demo.params.paused = true; bench.reset(seed); ctl.anyInput = true;
-  let slip = 0, maxForce = 0, minCone = 0; const held = new Map(), t0 = performance.now();
+  let slip = 0, maxForce = 0; const held = new Map(), t0 = performance.now();
   for (const _ of operator(ctl, data)) {
     ctl.beforeStep(data, dt); mujoco.mj_step(model, data); bench.step(dt); if (onStep) onStep(data);
     if (bench.state === "done" || bench.time >= stopAt) break;

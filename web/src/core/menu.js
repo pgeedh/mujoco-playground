@@ -1,96 +1,73 @@
-// Mission-select screen: one card per environment in envs.js.
+// Home screen: three full-height mission panels (one per environment in envs.js) that open up as you point at them.
 import { ENVS } from "./envs.js";
-const ROBOTS = ENVS;
+import { SUBSTACK, TADASHI } from "./home/links.js";
+import { bestScore } from "./home/scores.js";
 
 const CSS = `
-#menu{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(ellipse at 50% 30%,rgba(10,30,55,.82),rgba(5,10,20,.95));color:#EAF4FE;
-  font:15px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;padding:24px;box-sizing:border-box;text-align:center}
+#menu{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#0d0f11;color:#f5f3ef;font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
 #menu[hidden],#change-robot[hidden]{display:none}
-#menu h1{margin:0 0 6px;font:400 44px Impact,'Anton','Arial Narrow Bold',sans-serif;letter-spacing:2px}
-#menu p.sub{margin:0 0 28px;color:#C5E3FE;opacity:.85}
-#menu .cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
-#menu .card{width:250px;padding:20px 18px;border-radius:14px;border:1px solid rgba(167,210,255,.35);background:rgba(255,255,255,.06);
-  color:inherit;text-align:left;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s,background .15s}
-#menu .card:hover:not(:disabled),#menu .card:focus-visible{transform:translateY(-3px);border-color:#A7D2FF;background:rgba(167,210,255,.14);outline:none}
-#menu .card:disabled{opacity:.45;cursor:not-allowed}
-#menu .card b{display:block;font-size:19px;margin-bottom:2px}
-#menu .card .kind{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#A7D2FF}
-#menu .card .blurb{margin:10px 0 14px;font-size:13px;opacity:.85;min-height:96px}
-#menu .card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:99px;
-  background:#EAF4FE;color:#0A0A0A}
-#menu .card:disabled .tag{background:transparent;color:#C5E3FE;border:1px solid rgba(197,227,254,.5)}
-#menu .hint{margin-top:26px;font-size:13px;opacity:.7}
-#change-robot{position:fixed;top:10px;left:10px;z-index:1000;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;
-  font:13px -apple-system,'Segoe UI',Arial,sans-serif;color:#fff;background:rgba(0,0,0,.55)}
+#menu header{display:flex;align-items:baseline;gap:8px 28px;flex-wrap:wrap;padding:20px clamp(16px,3vw,36px) 16px}
+#menu h1{margin:0;font-weight:700;font-size:clamp(24px,3vw,38px);line-height:1.1;letter-spacing:-.025em}
+#menu header p{margin:0;color:#b9b5ad;max-width:62ch}
+#menu .cards{flex:1;display:flex;gap:4px;min-height:0}
+#menu .card{position:relative;flex:1 1 0;min-width:0;border:0;padding:0;overflow:hidden;color:inherit;font:inherit;text-align:left;cursor:pointer;background:#1a1d20;transition:flex-grow .55s cubic-bezier(.2,.8,.2,1)}
+#menu .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--f,50% 50%);filter:brightness(.72) saturate(.85);transform:scale(1.06) translate(var(--px,0),var(--py,0));transition:filter .4s}
+#menu .card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(9,10,12,.9))}
+#menu .card.on{flex-grow:2.1}
+#menu .card.on img{filter:none}
+#menu .card:focus-visible{outline:3px solid var(--a);outline-offset:-5px}
+#menu .txt{position:absolute;z-index:1;left:0;bottom:0;box-sizing:border-box;width:min(520px,100%);padding:clamp(16px,2.2vw,32px)}
+#menu .robot{color:var(--a);font-weight:600}
+#menu .txt b{display:block;font-weight:700;font-size:clamp(24px,2.7vw,40px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+#menu .more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#menu .in{display:block;overflow:hidden;min-height:0}
+#menu .on .more{grid-template-rows:1fr;opacity:1}
+#menu .more p{margin:10px 0 16px;max-width:44ch;color:#e4e0d9}
+#menu .go{display:inline-block;background:var(--a);color:#14100a;font-weight:700;border-radius:8px;padding:10px 20px}
+#menu .best{margin-left:14px;font-variant-numeric:tabular-nums}
+#menu footer{display:flex;gap:6px 24px;flex-wrap:wrap;padding:12px clamp(16px,3vw,36px);font-size:14px;color:#a9a59d}
+#menu footer a{color:#f5f3ef;text-underline-offset:3px}
+#menu footer span{margin-right:auto}
+#menu footer img{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+#menu .kb{display:none}@media (hover:none) and (pointer:coarse){#menu .kb{display:inline}}
+#change-robot{position:fixed;top:10px;left:10px;z-index:1000;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:13px "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55)}
 #change-robot:hover{background:rgba(0,0,0,.75)}
-@media (max-width:860px),(max-height:620px){
-  #menu{padding:12px;justify-content:flex-start;overflow:auto}
-  #menu h1{font-size:30px}
-  #menu p.sub{margin-bottom:14px;font-size:13px}
-  #menu .cards{gap:10px}
-  #menu .card{width:min(250px,92%);padding:12px 14px}
-  #menu .card .blurb{min-height:0;margin:6px 0 10px;font-size:12px}
-  #menu .hint{margin-top:12px}
-}
+@media (max-width:760px){#menu .cards{flex-direction:column}#menu .txt{padding:14px 16px}#menu header p{font-size:14px}}
+@media (max-height:560px){#menu header p,#menu .more p{display:none}#menu .more>span{padding-top:8px}#menu header{padding:10px 16px}}
+@media (prefers-reduced-motion:reduce){#menu .card,#menu .card img,#menu .more{transition:none}}
 `;
 
-export function initMenu({ onStart, onOpen }) {
-  const style = document.createElement("style");
-  style.textContent = CSS;
-  document.head.appendChild(style);
-
-  const menu = document.createElement("div");
-  menu.id = "menu";
-  menu.innerHTML = `
-    <h1>PICK YOUR MISSION</h1>
-    <p class="sub">Three robots, three tasks, real MuJoCo physics in your browser. Every run is scored, so it works as a small benchmark.</p>
-    <div class="cards">${ROBOTS.map((r, i) => `
-      <button class="card" data-id="${r.id}" aria-label="${r.name}: ${r.task}">
-        <span class="kind">${r.kind}</span>
-        <b>${r.name}</b>
-        <div class="kind" style="margin-top:2px;color:#EAF4FE">${r.task}</div>
-        <div class="blurb">${r.mission}</div>
-        <span class="tag">PLAY · press ${i + 1}</span>
-      </button>`).join("")}
-    </div>
-    <div class="hint">Esc re-opens this menu · add ?seed=N to the URL for a different scenario</div>`;
+export function initMenu({ onStart, onOpen, isBusy = () => false }) {
+  const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
+  const menu = document.createElement("div"); menu.id = "menu";
+  menu.innerHTML = `<header><h1>Can you operate a robot?</h1><p>Pick a mission. The robots run on real physics, right here in your browser, and every run is scored.<span class="kb"> You’ll need a keyboard to drive them.</span></p></header>
+    <div class="cards">${ENVS.map((r, i) => `<button class="card" data-id="${r.id}" style="--a:${r.accent};--f:${r.focus || "50% 50%"}">
+      <img src="./assets/home/${r.id}.webp" alt="" draggable="false"><span class="txt"><span class="robot">${r.name}</span><b>${r.title}</b>
+      <span class="more"><span class="in"><p>${r.pitch}</p><span class="go">Play (${i + 1})</span><span class="best"></span></span></span></span></button>`).join("")}</div>
+    <footer><span>Made by Pruthvi Geedh</span><a href="${SUBSTACK("home")}" target="_blank" rel="noopener">Physical I/O newsletter</a><a href="${TADASHI("home")}" target="_blank" rel="noopener"><img src="./assets/home/tadashi.webp" alt="">Tadashi for robotics papers</a></footer>`;
   document.body.appendChild(menu);
+  const change = document.createElement("button"); change.id = "change-robot"; change.textContent = "Change mission (Esc)"; change.hidden = true; document.body.appendChild(change);
 
-  const change = document.createElement("button");
-  change.id = "change-robot";
-  change.textContent = "Change mission (Esc)";
-  change.hidden = true;
-  document.body.appendChild(change);
-
-  const loading = document.createElement("div");
-  loading.style.cssText = "position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;background:rgba(5,10,20,.8);color:#EAF4FE;font:18px -apple-system,Arial,sans-serif";
-  document.body.appendChild(loading);
-  const setLoading = (on, name = "") => { loading.style.display = on ? "flex" : "none"; loading.textContent = on ? `Loading ${name}...` : ""; };
-
-  const start = (id) => {
-    const robot = ROBOTS.find((r) => r.id === id);
-    if (!robot) return;
-    menu.hidden = true;
-    change.hidden = false;
-    document.activeElement && document.activeElement.blur();
-    onStart(id, setLoading);
-  };
-  const open = () => {
-    menu.hidden = false;
-    change.hidden = true;
-    onOpen && onOpen();
-  };
-
-  menu.querySelectorAll(".card").forEach((c) => c.addEventListener("click", () => start(c.dataset.id)));
+  const cards = [...menu.querySelectorAll(".card")], light = (c) => cards.forEach((x) => x.classList.toggle("on", x === c));
+  const scores = () => cards.forEach((c) => { const s = bestScore(c.dataset.id); c.querySelector(".best").textContent = s === undefined ? "" : `Your best: ${s}`; });
+  const start = (id) => { if (isBusy()) return; menu.hidden = true; change.hidden = false; if (document.activeElement) document.activeElement.blur(); onStart(id); };
+  const open = () => { if (isBusy()) return; scores(); menu.hidden = false; change.hidden = true; onOpen && onOpen(); };
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  cards.forEach((c) => {
+    c.addEventListener("click", () => start(c.dataset.id));
+    c.addEventListener("focus", () => light(c));
+    c.addEventListener("pointerenter", () => light(c));
+    if (!still) c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--px", `${((e.clientX - r.left) / r.width - 0.5) * -14}px`); c.style.setProperty("--py", `${((e.clientY - r.top) / r.height - 0.5) * -10}px`); });
+  });
+  light(cards[0]); scores();
   change.addEventListener("click", open);
   window.addEventListener("keydown", (e) => {
-    if (menu.hidden) {
-      if (e.code === "Escape") open();
-      return;
-    }
-    const idx = ["Digit1", "Digit2", "Digit3"].indexOf(e.code);
-    if (idx >= 0) start(ROBOTS[idx].id);
-    if (e.code === "Enter") start(ROBOTS[0].id);
+    if (menu.hidden) { if (e.code === "Escape") open(); return; }
+    const idx = ["Digit1", "Digit2", "Digit3"].indexOf(e.code), cur = cards.findIndex((c) => c.classList.contains("on"));
+    if (idx >= 0) start(ENVS[idx].id);
+    else if (e.code === "ArrowRight" || e.code === "ArrowDown") cards[(cur + 1) % cards.length].focus();
+    else if (e.code === "ArrowLeft" || e.code === "ArrowUp") cards[(cur + cards.length - 1) % cards.length].focus();
+    else if (e.code === "Enter" && document.activeElement === document.body) start(cards[cur].dataset.id);
   });
+  return { open, start };
 }

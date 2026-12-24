@@ -27,7 +27,7 @@ export class DragStateManager {
         this.arrow.visible = false;
 
         this.previouslySelected = null;
-        this.higlightColor = 0xff0000;  // 0x777777
+        this.highlightColor = 0xff0000;  // 0x777777
 
         this.localHit = new Vector3();
         this.worldHit = new Vector3();
@@ -121,7 +121,7 @@ export class DragStateManager {
                     if (this.previouslySelected) {
                         this.previouslySelected.material.emissive.setHex(0x000000);
                     }
-                    this.physicsObject.material.emissive.setHex(this.higlightColor);
+                    this.physicsObject.material.emissive.setHex(this.highlightColor);
                     this.previouslySelected = this.physicsObject;
                 }
             } else {

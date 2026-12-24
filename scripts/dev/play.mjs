@@ -9,12 +9,12 @@ const { chromium } = require("playwright-core");
 const [env, out, script = '[["wait",1],["shot","view"]]', query = "quality=high"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage({ viewport: { width: +(process.env.W || 1280), height: +(process.env.H || 720) } });
 let errors = 0; const seen = new Set();
 page.on("pageerror", (e) => { errors++; console.log("PAGEERROR", e.message, (e.stack || "").split("\n")[1] || ""); });
 page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/404|favicon/.test(m.text()) && !seen.has(m.text()) && seen.add(m.text())) console.log(m.type().toUpperCase(), m.text().slice(0, 400)); });
 try {
-  await page.goto(`http://localhost:${process.env.PORT || 8080}/?embed=1&skipstory=1&${query}`);
+  await page.goto(`http://localhost:${process.env.PORT || 8080}/?skipstory=1&${query}`);
   await page.waitForFunction(() => window.demo && document.getElementById("menu"), null, { timeout: 20000 });
   await page.evaluate(async (id) => { await demo.loadEnv(id); document.getElementById("menu").hidden = true; document.getElementById("menu").style.display = "none"; demo.mujoco_time = performance.now(); demo.params.paused = false; }, env);
   await page.waitForTimeout(1200);

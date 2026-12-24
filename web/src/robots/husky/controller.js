@@ -5,6 +5,7 @@
 // and handles the rocks, chassis and lander contacts. Looks live in visuals.js.
 // Mission: reach the survey beacon, collect the sample at the marked site, return to the lander.
 import { makeRng } from "../../core/bench.js";
+import { sceneFile } from "../../core/sceneLoader.js";
 import { Minimap } from "./minimap.js";
 import { SlamSystem, makeWorld } from "./slam.js";
 import { Terramechanics } from "./terramechanics.js";
@@ -42,8 +43,8 @@ export class MarsController {
   }
 
   async load() {
-    this.mission = await (await fetch("./assets/scenes/rover_mars/mission.json")).json();
-    const bin = async (f) => (await fetch("./assets/scenes/rover_mars/" + f)).arrayBuffer();
+    const bin = (f) => sceneFile("rover_mars", f);
+    this.mission = JSON.parse(new TextDecoder().decode(await bin("mission.json")));
     const m = this.mission, [hf, soil] = await Promise.all([bin(m.heightmap), bin(m.soil)]), n = m.n;
     this.heightData = new Float32Array(hf, 8); this.heights = [...Array(n)].map((_, i) => this.heightData.subarray(i * n, (i + 1) * n));   // the file MuJoCo collides with
     this.soilData = new Uint8Array(soil);

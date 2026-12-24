@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { creaseNormals } from './core/render/normals.js';
 import { makeMaterial } from './core/render/materials.js';
-import { MuJoCoDemo } from './main.js';
 
 export async function reloadFunc() {
   // Delete the old scene and load the new scene
@@ -14,7 +13,7 @@ export async function reloadFunc() {
   }
 }
 
-/** @param {MuJoCoDemo} parentContext*/
+/** @param {import('./game.js').MuJoCoDemo} parentContext*/
 export function setupGUI(parentContext) {
 
   // Make sure we reset the camera when the scene is changed or reloaded.
@@ -95,7 +94,7 @@ export function setupGUI(parentContext) {
       helpMenuKeyText.innerHTML = keyInnerHTML;
       helpMenuKeyColumn.appendChild(helpMenuKeyText);
 
-      // Close buttom in the top.
+      // Close button in the top.
       const helpMenuCloseButton = document.createElement('button');
       helpMenuCloseButton.innerHTML = 'Close';
       helpMenuCloseButton.style.position = 'absolute';
@@ -256,7 +255,7 @@ export function setupGUI(parentContext) {
 /** Loads a scene for MuJoCo
  * @param {mujoco} mujoco This is a reference to the mujoco namespace object
  * @param {string} filename This is the name of the .xml file in the /working/ directory of the MuJoCo/Emscripten Virtual File System
- * @param {MuJoCoDemo} parent The three.js Scene Object to add the MuJoCo model elements to
+ * @param {import('./game.js').MuJoCoDemo} parent The three.js Scene Object to add the MuJoCo model elements to
  */
 export async function loadSceneFromURL(mujoco, filename, parent) {
     // Free the old model and data (wasm heap objects are not garbage-collected).
@@ -418,7 +417,7 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
           geometry.setAttribute("normal"  , new THREE.BufferAttribute(swizzled_normal_buffer, 3));
           geometry.setAttribute("uv"      , new THREE.BufferAttribute(swizzled_uv_buffer, 2));
           geometry.setIndex    (Array.from(face_to_vertex_buffer));
-          if (model.mesh_facenum[meshID] < 60000) geometry = toCreasedNormals(geometry, 0.6);   // smooth curves, crisp machined edges
+          if (model.mesh_facenum[meshID] < 60000) { geometry = geometry.toNonIndexed(); creaseNormals(geometry); }   // smooth curves, crisp machined edges
           else geometry.computeVertexNormals();
           meshes[meshID] = geometry;
         } else {
@@ -467,17 +466,10 @@ export async function loadSceneFromURL(mujoco, filename, parent) {
             rgbaArray[(p * 4) + 3] = channels > 3 ? texData[offset + ((p * channels) + 3)] : 255;
           }
           texture = new THREE.DataTexture(rgbaArray, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
-          if (false) {
-            texture.repeat = new THREE.Vector2(50, 50);
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-          } else {
-            texture.repeat = new THREE.Vector2(model.mat_texrepeat[(model.geom_matid[g] * 2) + 0],
-                                               model.mat_texrepeat[(model.geom_matid[g] * 2) + 1]);
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-          }
-
+          texture.repeat = new THREE.Vector2(model.mat_texrepeat[(model.geom_matid[g] * 2) + 0],
+                                             model.mat_texrepeat[(model.geom_matid[g] * 2) + 1]);
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.wrapT = THREE.RepeatWrapping;
           texture.needsUpdate = true;
         }
       }
@@ -597,82 +589,6 @@ export function drawTendonsAndFlex(mujocoRoot, model, data) {
     mujocoRoot.spheres  .count = curFlexSphereInd;
     mujocoRoot.cylinders.instanceMatrix.needsUpdate = true;
     mujocoRoot.spheres  .instanceMatrix.needsUpdate = true;
-  }
-}
-
-/** Downloads the scenes/assets folder to MuJoCo's virtual filesystem
- * @param {mujoco} mujoco */
-export async function downloadExampleScenesFolder(mujoco) {
-  let allFiles = [
-    "22_humanoids.xml",
-    "adhesion.xml",
-    "agility_cassie/assets/achilles-rod.obj",
-    "agility_cassie/assets/cassie-texture.png",
-    "agility_cassie/assets/foot-crank.obj",
-    "agility_cassie/assets/foot.obj",
-    "agility_cassie/assets/heel-spring.obj",
-    "agility_cassie/assets/hip-pitch.obj",
-    "agility_cassie/assets/hip-roll.obj",
-    "agility_cassie/assets/hip-yaw.obj",
-    "agility_cassie/assets/knee-spring.obj",
-    "agility_cassie/assets/knee.obj",
-    "agility_cassie/assets/pelvis.obj",
-    "agility_cassie/assets/plantar-rod.obj",
-    "agility_cassie/assets/shin.obj",
-    "agility_cassie/assets/tarsus.obj",
-    "agility_cassie/cassie.xml",
-    "agility_cassie/scene.xml",
-    "arm26.xml",
-    "balloons.xml",
-    "car.xml",
-    "flex.xml",
-    "hammock.xml",
-    "humanoid.xml",
-    "humanoid_body.xml",
-    "model.xml",
-    "mug.obj",
-    "mug.png",
-    "mug.xml",
-    "scene.xml",
-    "shadow_hand/assets/f_distal_pst.obj",
-    "shadow_hand/assets/f_knuckle.obj",
-    "shadow_hand/assets/f_middle.obj",
-    "shadow_hand/assets/f_proximal.obj",
-    "shadow_hand/assets/forearm_0.obj",
-    "shadow_hand/assets/forearm_1.obj",
-    "shadow_hand/assets/forearm_collision.obj",
-    "shadow_hand/assets/lf_metacarpal.obj",
-    "shadow_hand/assets/mounting_plate.obj",
-    "shadow_hand/assets/palm.obj",
-    "shadow_hand/assets/th_distal_pst.obj",
-    "shadow_hand/assets/th_middle.obj",
-    "shadow_hand/assets/th_proximal.obj",
-    "shadow_hand/assets/wrist.obj",
-    "shadow_hand/left_hand.xml",
-    "shadow_hand/right_hand.xml",
-    "shadow_hand/scene_left.xml",
-    "shadow_hand/scene_right.xml",
-    "simple.xml",
-    "slider_crank.xml",
-    "model_with_tendon.xml",
-  ];
-
-  let requests = allFiles.map((url) => fetch("./assets/scenes/" + url));
-  let responses = await Promise.all(requests);
-  for (let i = 0; i < responses.length; i++) {
-      let split = allFiles[i].split("/");
-      let working = '/working/';
-      for (let f = 0; f < split.length - 1; f++) {
-          working += split[f];
-          if (!mujoco.FS.analyzePath(working).exists) { mujoco.FS.mkdir(working); }
-          working += "/";
-      }
-
-      if (allFiles[i].endsWith(".png") || allFiles[i].endsWith(".stl") || allFiles[i].endsWith(".skn")) {
-          mujoco.FS.writeFile("/working/" + allFiles[i], new Uint8Array(await responses[i].arrayBuffer()));
-      } else {
-          mujoco.FS.writeFile("/working/" + allFiles[i], await responses[i].text());
-      }
   }
 }
 

@@ -3,8 +3,8 @@
 import * as THREE from "three";
 import { Visuals } from "../../core/render/visuals.js";
 import { Particles } from "../../core/render/particles.js";
-import { Screen, epoxy, biohazardSign, canvasTexture } from "./textures.js";
-import { V, buildTube, buildRack, buildCase, buildButton, buildAirlock, buildProps, std, creaseNormals } from "./labware.js";
+import { Screen, epoxy, biohazardSign } from "./textures.js";
+import { V, buildTube, buildRack, buildCase, buildButton, buildAirlock, buildProps, std } from "./labware.js";
 import { ROOM, PANELS, sharedMaterials, buildRoom, loadProps } from "./room.js";
 
 // Panda finish: satin moulded covers, matte black polymer, anodised flange.
@@ -28,7 +28,6 @@ export class FrankaVisuals extends Visuals {
 
   async load() {
     this._environment(); this._lights();
-    const done = new Set(); for (const n of ["white", "off_white", "black"]) for (const m of this.geoms(n)) if (!m.geometry.index && !done.has(m.geometry)) { done.add(m.geometry); creaseNormals(m.geometry); }
     const M = this.M = sharedMaterials(); M.signTex = biohazardSign();
     this.screens = { main: new Screen(768, 448, (g, w, h) => this._mainScreen(g, w, h), 8), side: new Screen(512, 296, (g, w, h) => this._sideScreen(g, w, h), 2), bsc: new Screen(384, 118, (g, w, h) => this._bscScreen(g, w, h), 1) };
     buildRoom(this.root, M, this.screens);

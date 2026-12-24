@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { Visuals } from "../../core/render/visuals.js";
 import { Particles } from "../../core/render/particles.js";
-import { atmo, dusty, skyMaterial, SUN3 } from "./atmosphere.js";
+import { dusty, skyMaterial, SUN3 } from "./atmosphere.js";
 import { MarsTerrain, SHADOW_R } from "./terrain.js";
 import { buildLander, buildRoverKit, buildBeacon, buildSpottedRock } from "./props.js";
 
